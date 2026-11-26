@@ -12,6 +12,7 @@ import ConsultorioPage from '../pages/ConsultorioPage';
 import AtencionesPage from '../pages/AtencionesPage';             
 import UsuariosPage from '../pages/UsuariosPage';                 
 import ReportesPage from '../pages/ReportesPage';
+import SeguimientoPage from '../pages/SeguimientoPage';
 
 export default function AppRouter() {
   return (
@@ -28,6 +29,7 @@ export default function AppRouter() {
               <Route path="historiales" element={<HistoriasClinicasPage />} />
               <Route path="consultorio" element={<ConsultorioPage />} />
               <Route path="atenciones" element={<AtencionesPage />} />
+              <Route path="seguimiento" element={<SeguimientoPage />} />
               <Route path="reportes" element={<ReportesPage />} />
               <Route path="usuarios" element={<UsuariosPage />} />
             </Route>

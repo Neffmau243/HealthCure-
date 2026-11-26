@@ -1,6 +1,6 @@
 import PageHeader from '../components/ui/PageHeader';
 import { useEffect, useState } from 'react';
-import { FileText, Search, Loader2, Stethoscope } from 'lucide-react';
+import { FileText, Search, Loader2, Stethoscope, LineChart } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { pacientesService } from '../services/pacientes';
 import { evaluacionesService } from '../services/evaluaciones';
@@ -9,6 +9,7 @@ import { mensajeError } from '../services/api';
 import { Cargando, Alerta, Vacio } from '../components/ui/Feedback';
 import TarjetaTriaje from '../components/triaje/TarjetaTriaje';
 import TarjetaAtencion from '../components/atenciones/TarjetaAtencion';
+import ModalEvolucion from '../components/seguimiento/ModalEvolucion';
 import { etiquetaGrupo } from '../utils/clinica';
 import { calcularEdad, etiquetaSexo, nombreCompleto } from '../utils/triaje';
 
@@ -25,6 +26,7 @@ export default function HistoriasClinicasPage() {
   const [atenciones, setAtenciones] = useState([]);
   const [cargandoDetalle, setCargandoDetalle] = useState(false);
   const [error, setError] = useState(null);
+  const [verEvolucion, setVerEvolucion] = useState(false);
 
   const cargarDetalle = async (p) => {
     setPaciente(p);
@@ -142,7 +144,12 @@ export default function HistoriasClinicasPage() {
       ) : paciente ? (
         <>
           <div className="clinical-panel p-5">
-            <h3 className="text-lg font-bold text-slate-800">{nombreCompleto(paciente)}</h3>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <h3 className="text-lg font-bold text-slate-800">{nombreCompleto(paciente)}</h3>
+              <button type="button" onClick={() => setVerEvolucion(true)} className="report-btn">
+                <LineChart className="w-4 h-4" aria-hidden="true" />Evolución y seguimiento
+              </button>
+            </div>
             <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-slate-600 mt-2">
               <span>Doc: {paciente.documento_identidad}</span>
               {paciente.numero_historia_clinica && <span>H.C.: {paciente.numero_historia_clinica}</span>}
@@ -203,6 +210,8 @@ export default function HistoriasClinicasPage() {
           </div>
         )
       )}
+
+      <ModalEvolucion pacienteId={verEvolucion && paciente ? paciente.id : null} onClose={() => setVerEvolucion(false)} />
     </div>
   );
 }

@@ -204,3 +204,22 @@ button:disabled { cursor: not-allowed; }
   .report-filtros { grid-template-columns: 1fr 1fr; padding: 16px; }
   .report-campo-q { grid-column: span 2; }
 }
+
+/* ── Seguimiento de pacientes ─────────────────────────────────────────── */
+.report-segmentado button[aria-selected='true'] { background: #fff; color: var(--clinical-ink); font-weight: 500; box-shadow: 0 1px 3px #17324c26; }
+.report-btn-peligro { background: #b42318; border-color: #b42318; color: #fff; }
+.report-btn-peligro:hover:not(:disabled) { background: #912018; border-color: #912018; }
+.seg-contador { display: inline-block; min-width: 20px; margin-left: 8px; padding: 1px 6px; border-radius: 999px; background: #e9eff3; color: #42576a; font-size: .6875rem; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.report-segmentado button[aria-selected='true'] .seg-contador { background: #17324c; color: #fff; }
+.seg-chip { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border: 1px solid #c3d1db; border-radius: 999px; background: #fff; color: var(--clinical-ink); font-size: .8125rem; cursor: pointer; transition: background-color 150ms, border-color 150ms; }
+.seg-chip:hover { background: #f3f9fc; border-color: #9aafbd; }
+.seg-chip[aria-pressed='true'] { background: #17324c; border-color: #17324c; color: #fff; }
+.seg-chip[aria-pressed='true'] .seg-contador { background: #ffffff2b; color: #fff; }
+.seg-accion { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 1px solid #c3d1db; border-radius: 10px; background: #fff; color: #42576a; cursor: pointer; transition: background-color 150ms, color 150ms, border-color 150ms; }
+.seg-accion:hover { background: #f3f9fc; border-color: #9aafbd; color: var(--clinical-ink); }
+.seg-accion-ok:hover { background: #e6f4ea; border-color: #2f855a; color: #276749; }
+.seg-accion-peligro:hover { background: #fdecea; border-color: #c53030; color: #9b2c2c; }
+.seg-linea { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; position: relative; }
+.seg-linea::before { content: ''; position: absolute; left: 15px; top: 8px; bottom: 8px; width: 2px; background: #e5ecf0; }
+.seg-linea-item { display: flex; gap: 12px; position: relative; }
+.seg-linea-icono { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 999px; border: 2px solid #fff; }

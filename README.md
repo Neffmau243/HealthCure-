@@ -279,6 +279,23 @@ Agregados calculados en SQL (GROUP BY / COUNT) sobre `evaluaciones`. Las bandas 
 | GET | `/api/v1/reportes/evaluaciones` | Tabla paginada con filtros `desde`, `hasta`, `clasificacion`, `distrito_id`, `q`, `limit`, `offset` |
 | GET | `/api/v1/reportes/evaluaciones/export` | CSV de las evaluaciones filtradas (**solo admin**, sin nombres ni documentos) |
 
+### Seguimiento y continuidad del cuidado (requiere JWT)
+
+Controles programados, cola de prioridad, pacientes sin seguimiento, deterioro entre evaluaciones y
+evolución del paciente. Detalle en [`docs/SEGUIMIENTO.md`](docs/SEGUIMIENTO.md). Requiere la migración
+`app/resources/migrations/005_controles.sql`.
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| GET | `/api/v1/seguimiento/sugerencia?paciente_id=` | Fecha sugerida según la banda del modelo |
+| POST / GET | `/api/v1/seguimiento/controles` | Programar y listar controles |
+| PATCH | `/api/v1/seguimiento/controles/{id}/completar` · `/cancelar` · `/reprogramar` | Cambiar el estado de un control |
+| GET | `/api/v1/seguimiento/cola` | Cola de prioridad (vencidos, hoy, semana, próximos) |
+| GET | `/api/v1/seguimiento/brechas` | Banda alta sin control pendiente |
+| GET | `/api/v1/seguimiento/deterioro?dias=` | Pacientes que subieron de banda o de índice |
+| GET | `/api/v1/seguimiento/pacientes/{id}/evolucion` | Serie del índice y línea de tiempo |
+| GET | `/api/v1/seguimiento/indicadores?dias=` | Cumplimiento, atrasos y pendientes |
+
 ### Catálogos (requiere JWT)
 
 | Método | Ruta | Descripción |

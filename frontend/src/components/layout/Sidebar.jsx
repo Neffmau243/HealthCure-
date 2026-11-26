@@ -11,12 +11,13 @@ import {
   X,
   HeartPulse,
   BarChart3,
+  CalendarClock,
 } from 'lucide-react';
 import { useAuth } from '../../context/useAuth';
 import { PERMISSIONS } from '../../constants/roles';
 
 // Menú agrupado por secciones, en el orden del flujo real de atención:
-// registrar paciente → triaje → consulta → historial.
+// registrar paciente → triaje → consulta → seguimiento → historial.
 const SECCIONES = [
   {
     titulo: 'Principal',
@@ -30,6 +31,7 @@ const SECCIONES = [
       { id: 'pacientes', label: 'Pacientes', path: '/dashboard/pacientes', icon: Users, paso: 1 },
       { id: 'triaje', label: 'Triaje', path: '/dashboard/triaje', icon: Activity, paso: 2 },
       { id: 'consultorio', label: 'Consultorio', path: '/dashboard/consultorio', icon: Stethoscope, paso: 3 },
+      { id: 'seguimiento', label: 'Seguimiento', path: '/dashboard/seguimiento', icon: CalendarClock, paso: 4 },
     ],
   },
   {
