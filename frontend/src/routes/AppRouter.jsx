@@ -13,6 +13,7 @@ import AtencionesPage from '../pages/AtencionesPage';
 import UsuariosPage from '../pages/UsuariosPage';                 
 import ReportesPage from '../pages/ReportesPage';
 import SeguimientoPage from '../pages/SeguimientoPage';
+import AuditoriaPage from '../pages/AuditoriaPage';
 
 export default function AppRouter() {
   return (
@@ -32,6 +33,7 @@ export default function AppRouter() {
               <Route path="seguimiento" element={<SeguimientoPage />} />
               <Route path="reportes" element={<ReportesPage />} />
               <Route path="usuarios" element={<UsuariosPage />} />
+              <Route path="auditoria" element={<AuditoriaPage />} />
             </Route>
           </Route>
 

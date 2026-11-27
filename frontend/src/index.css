@@ -223,3 +223,17 @@ button:disabled { cursor: not-allowed; }
 .seg-linea::before { content: ''; position: absolute; left: 15px; top: 8px; bottom: 8px; width: 2px; background: #e5ecf0; }
 .seg-linea-item { display: flex; gap: 12px; position: relative; }
 .seg-linea-icono { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 999px; border: 2px solid #fff; }
+
+/* ── Auditoría y trazabilidad ─────────────────────────────────────────── */
+.aud-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.aud-filtros { display: grid; grid-template-columns: 2fr 1fr 1fr 1.1fr 1.1fr 1.1fr auto; gap: 14px; align-items: end; padding: 18px 20px; border-bottom: 1px solid #edf1f4; }
+@media (max-width: 1280px) {
+  .aud-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .aud-filtros { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .aud-filtros .report-campo-q { grid-column: span 3; }
+}
+@media (max-width: 640px) {
+  .aud-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .aud-filtros { grid-template-columns: 1fr 1fr; padding: 16px; }
+  .aud-filtros .report-campo-q { grid-column: span 2; }
+}

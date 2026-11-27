@@ -12,6 +12,7 @@ import {
   HeartPulse,
   BarChart3,
   CalendarClock,
+  ScrollText,
 } from 'lucide-react';
 import { useAuth } from '../../context/useAuth';
 import { PERMISSIONS } from '../../constants/roles';
@@ -51,6 +52,7 @@ const SECCIONES = [
     titulo: 'Administración',
     items: [
       { id: 'usuarios', label: 'Gestión de Usuarios', path: '/dashboard/usuarios', icon: ShieldCheck },
+      { id: 'auditoria', label: 'Auditoría', path: '/dashboard/auditoria', icon: ScrollText },
     ],
   },
 ];

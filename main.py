@@ -24,6 +24,7 @@ Jerarquía de rutas:
     /api/v1/atenciones/*    → Atenciones del consultorio (diagnóstico/tratamiento)
     /api/v1/reportes/*      → Dashboard analítico y reportes de evaluaciones
     /api/v1/seguimiento/*   → Controles, cola de prioridad, evolución y deterioro
+    /api/v1/auditoria/*     → Bitácora de auditoría y verificación de integridad (solo admins)
     /api/v1/admin/*         → Administración (solo admins)
     /health                 → Health check (sin auth)
     /docs                   → Swagger UI (documentación interactiva)
@@ -38,7 +39,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from app.core.config import get_settings
-from app.api.v1 import auth, pacientes, evaluaciones, atenciones, admin, catalogos, clinica, reportes, seguimiento
+from app.api.v1 import auth, pacientes, evaluaciones, atenciones, admin, catalogos, clinica, reportes, seguimiento, auditoria
+from app.middleware.auditoria import AuditoriaMiddleware
 
 settings = get_settings()
 
@@ -88,6 +90,11 @@ app.add_middleware(
     allow_headers=["*"],  # Permite cualquier header (Authorization, Content-Type, etc.)
 )
 
+# --- AUDITORÍA ---
+# Se agrega DESPUÉS de CORS (queda como capa más externa): registra quién hizo
+# qué en cada ruta del catálogo, sin modificar los routers.
+app.add_middleware(AuditoriaMiddleware)
+
 # --- REGISTRO DE ENDPOINTS (Routers) ---
 # Cada router maneja un grupo de rutas relacionadas.
 # El prefix="/api/v1" agrega la versión de la API a todas las rutas.
@@ -100,6 +107,7 @@ app.include_router(catalogos.router, prefix="/api/v1")
 app.include_router(clinica.router, prefix="/api/v1")
 app.include_router(reportes.router, prefix="/api/v1")
 app.include_router(seguimiento.router, prefix="/api/v1")
+app.include_router(auditoria.router, prefix="/api/v1")
 
 
 @app.get("/health", tags=["Health"])

@@ -18,6 +18,7 @@ export const PERMISSIONS = {
   '/dashboard/seguimiento': [ROLES.ADMIN, ROLES.USUARIO],
   '/dashboard/reportes': [ROLES.ADMIN, ROLES.USUARIO],
   '/dashboard/usuarios': [ROLES.ADMIN],
+  '/dashboard/auditoria': [ROLES.ADMIN],
 }
 
 /** ¿El rol puede ver esta ruta? Rutas sin entrada en PERMISSIONS se permiten. */

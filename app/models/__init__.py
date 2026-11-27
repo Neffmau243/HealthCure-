@@ -16,5 +16,6 @@ from app.models.distrito import Distrito
 from app.models.localidad import Localidad
 from app.models.atencion import Atencion
 from app.models.control import Control
+from app.models.auditoria import Auditoria
 
-__all__ = ["Usuario", "Paciente", "Evaluacion", "Distrito", "Localidad", "Atencion", "Control"]
+__all__ = ["Usuario", "Paciente", "Evaluacion", "Distrito", "Localidad", "Atencion", "Control", "Auditoria"]

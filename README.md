@@ -296,6 +296,19 @@ evolución del paciente. Detalle en [`docs/SEGUIMIENTO.md`](docs/SEGUIMIENTO.md)
 | GET | `/api/v1/seguimiento/pacientes/{id}/evolucion` | Serie del índice y línea de tiempo |
 | GET | `/api/v1/seguimiento/indicadores?dias=` | Cumplimiento, atrasos y pendientes |
 
+### Auditoría y trazabilidad (solo ADMIN)
+
+Bitácora de quién inició sesión, consultó, creó, editó, descargó o exportó, con cadena de hashes para detectar
+manipulaciones. Detalle en [`docs/AUDITORIA.md`](docs/AUDITORIA.md). Requiere la migración
+`app/resources/migrations/006_auditoria.sql`.
+
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| GET | `/api/v1/auditoria/eventos` | Bitácora paginada y filtrable |
+| GET | `/api/v1/auditoria/resumen?dias=` | KPIs y series para los gráficos |
+| GET | `/api/v1/auditoria/verificar` | Verifica la integridad de la cadena de hashes |
+| GET | `/api/v1/auditoria/export` | CSV con los filtros aplicados |
+
 ### Catálogos (requiere JWT)
 
 | Método | Ruta | Descripción |

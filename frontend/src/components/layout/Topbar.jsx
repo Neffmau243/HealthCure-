@@ -59,6 +59,7 @@ export default function Topbar({ toggleSidebar, sidebarOpen }) {
     '/dashboard/seguimiento': 'Seguimiento de Pacientes',
     '/dashboard/reportes': 'Reportes y Análisis',
     '/dashboard/usuarios': 'Control de Usuarios',
+    '/dashboard/auditoria': 'Auditoría y Trazabilidad',
   };
 
   const currentTitle = pageTitles[location.pathname] || 'Panel Médico';

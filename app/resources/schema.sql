@@ -220,3 +220,38 @@ CREATE TABLE controles (
     INDEX ix_controles_paciente_id (paciente_id),
     INDEX ix_controles_estado_fecha (estado, fecha_programada)
 );
+
+-- ============================================================
+-- 8. AUDITORÍA (bitácora de solo agregar, con cadena de hash)
+-- ============================================================
+CREATE TABLE auditoria (
+    id             BIGINT AUTO_INCREMENT PRIMARY KEY,
+    fecha          DATETIME     NOT NULL,
+
+    usuario_id     BIGINT       NULL,
+    usuario        VARCHAR(150) NULL,
+    rol            VARCHAR(20)  NULL,
+
+    accion         VARCHAR(20)  NOT NULL,
+    modulo         VARCHAR(30)  NOT NULL,
+    entidad        VARCHAR(30)  NULL,
+    entidad_id     BIGINT       NULL,
+    descripcion    VARCHAR(255) NOT NULL,
+
+    metodo         VARCHAR(10)  NOT NULL,
+    ruta           VARCHAR(255) NOT NULL,
+    codigo_estado  INT          NOT NULL,
+    exito          BOOLEAN      NOT NULL DEFAULT TRUE,
+
+    ip             VARCHAR(45)  NULL,
+    user_agent     VARCHAR(255) NULL,
+    detalle        TEXT         NULL,
+
+    hash_previo    VARCHAR(64)  NULL,
+    hash           VARCHAR(64)  NOT NULL,
+
+    INDEX ix_auditoria_fecha (fecha),
+    INDEX ix_auditoria_usuario_id (usuario_id),
+    INDEX ix_auditoria_modulo_accion (modulo, accion),
+    INDEX ix_auditoria_entidad (entidad, entidad_id)
+);
