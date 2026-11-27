@@ -49,6 +49,7 @@ CATALOGO = [
     ("GET", r"/evaluaciones/?", "consultar", "evaluaciones", None, "Listado de evaluaciones", None),
     ("GET", r"/evaluaciones/by-paciente/(?P<id>\d+)", "consultar", "evaluaciones", "paciente",
      "Historial de evaluaciones de un paciente", "ruta"),
+    ("GET", r"/evaluaciones/(?P<id>\d+)/explicacion", "consultar", "evaluaciones", "evaluacion", "Explicación del índice del modelo", "ruta"),
     ("GET", r"/evaluaciones/(?P<id>\d+)/fua", "descargar", "evaluaciones", "evaluacion", "Descarga de FUA de evaluación", "ruta"),
     ("GET", r"/evaluaciones/(?P<id>\d+)", "consultar", "evaluaciones", "evaluacion", "Consulta de evaluación", "ruta"),
     # Atenciones

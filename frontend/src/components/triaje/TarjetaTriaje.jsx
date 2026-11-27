@@ -11,6 +11,7 @@ import { evaluacionesService } from '../../services/evaluaciones';
 import { mensajeError } from '../../services/api';
 import { clasesSemaforo, clasesClasificacion } from '../../utils/triaje';
 import AlertaClinica from '../clinica/AlertaClinica';
+import PanelExplicabilidad from './PanelExplicabilidad';
 
 /**
  * Muestra el resultado de una evaluación: probabilidad, clasificación,
@@ -94,6 +95,8 @@ export default function TarjetaTriaje({ evaluacion, compacta = false }) {
         Este índice no evalúa la urgencia actual ni confirma enfermedad. Los signos y síntomas
         se revisan por separado y la decisión corresponde al personal de salud.
       </p>
+
+      {!compacta && <PanelExplicabilidad evaluacionId={evaluacion.id} />}
 
       {!compacta && (
         <div className="evaluation-factors">

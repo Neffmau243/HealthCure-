@@ -33,6 +33,12 @@ export const evaluacionesService = {
     return data
   },
 
+  /** GET /evaluaciones/{id}/explicacion → aporte de cada respuesta al índice (TreeSHAP) */
+  async explicacion(id, { signal } = {}) {
+    const { data } = await api.get(`/evaluaciones/${id}/explicacion`, { signal })
+    return data
+  },
+
   /** GET /evaluaciones/{id} */
   async obtener(id) {
     const { data } = await api.get(`/evaluaciones/${id}`)

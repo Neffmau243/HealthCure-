@@ -325,10 +325,10 @@ produce error (422)**: entra como "sin ese factor". Esto sesga el riesgo
 **Recomendación:** hacer los 9 campos obligatorios (o exigir
 `"desconocido"` explícito) y coordinar con el frontend.
 
-### 8.6 Sin explicabilidad por paciente
-El modelo no explica *por qué* ese paciente quedó en rojo. El sistema compensa
-parcialmente con las reglas de triaje clínico, pero no hay SHAP ni importancia
-local.
+### 8.6 Explicabilidad por paciente (resuelto parcialmente)
+Cada evaluación tiene ahora un desglose **TreeSHAP exacto** (`GET /api/v1/evaluaciones/{id}/explicacion`,
+botón «¿Por qué este resultado?»). Ver `docs/EXPLICABILIDAD.md`. Sigue explicando cómo razona el modelo,
+no causas médicas, y deja a la vista un efecto contraintuitivo: «sin actividad física» baja levemente el índice.
 
 ### 8.7 Sesgo de variable omitida
 Al no incluir sexo, IMC, medicación ni laboratorio, el modelo no puede

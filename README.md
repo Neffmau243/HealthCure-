@@ -253,6 +253,7 @@ Los tests usan **SQLite en memoria** — no necesitan MySQL levantado.
 | **POST** | `/api/v1/evaluaciones/` | **Crear evaluación + predicción ML + TRIAJE CLÍNICO** |
 | GET | `/api/v1/evaluaciones/` | Listar todas (paginado) |
 | GET | `/api/v1/evaluaciones/{id}` | Ver una evaluación |
+| GET | `/api/v1/evaluaciones/{id}/explicacion` | Por qué salió ese índice: aporte de cada respuesta (TreeSHAP exacto de XGBoost, sin librerías nuevas). Ver [`docs/EXPLICABILIDAD.md`](docs/EXPLICABILIDAD.md) |
 | GET | `/api/v1/evaluaciones/by-paciente/{id}` | Historial de un paciente |
 | GET | `/api/v1/evaluaciones/resumen` | Conteos exactos para el dashboard (total, hoy, por nivel y pacientes ya triados hoy) |
 

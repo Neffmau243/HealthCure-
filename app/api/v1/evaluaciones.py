@@ -24,6 +24,9 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.services.evaluacion_service import EvaluacionService
 from app.services.reporte_service import ReporteService
+from app.services.explicabilidad_service import ExplicabilidadService
+from app.schemas.explicabilidad import ExplicacionEvaluacion
+from app.ml.explicador import ExplicabilidadNoDisponible
 from app.schemas.evaluacion import (
     EvaluacionCreate,
     EvaluacionResponse,
@@ -164,6 +167,33 @@ def get_evaluacion(
     if not evaluacion:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Evaluación no encontrada")
     return evaluacion
+
+
+@router.get("/{evaluacion_id}/explicacion", response_model=ExplicacionEvaluacion)
+def get_explicacion_evaluacion(
+    evaluacion_id: int,
+    db: Session = Depends(get_db),
+    _user: dict = Depends(get_current_user),
+):
+    """
+    EXPLICAR POR QUÉ EL MODELO DIO ESE ÍNDICE (SHAP exacto de XGBoost)
+
+    Devuelve, para esa evaluación, cuántos puntos del índice sumó o restó cada
+    una de las 9 respuestas. Solo lectura: no guarda nada ni vuelve a evaluar.
+
+      200 → factores ordenados por peso + resumen en texto
+      404 → la evaluación no existe
+      503 → el modelo cargado no permite calcular contribuciones
+
+    Ejemplo: GET /api/v1/evaluaciones/8/explicacion
+    """
+    try:
+        resultado = ExplicabilidadService(db).explicar_evaluacion(evaluacion_id)
+    except ExplicabilidadNoDisponible as e:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(e))
+    if resultado is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Evaluación no encontrada")
+    return resultado
 
 
 @router.get("/{evaluacion_id}/fua", response_class=Response)
