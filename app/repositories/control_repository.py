@@ -10,10 +10,10 @@ El deterioro se detecta con la función de ventana LAG (MySQL 8+/MariaDB 10.2+,
 SQLite 3.25+): compara cada evaluación con la inmediatamente anterior del mismo
 paciente, sin traer todas las filas al servidor.
 """
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time
 from typing import Optional
 
-from sqlalchemy import and_, case, exists, func, or_, select
+from sqlalchemy import case, exists, func, or_, select
 from sqlalchemy.orm import Session, aliased, joinedload
 
 from app.models.atencion import Atencion

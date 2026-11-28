@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, Search, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { reportesService } from '../../services/reportes';
 import { catalogosService } from '../../services/catalogos';
 import { mensajeError } from '../../services/api';
@@ -10,15 +10,14 @@ import { fechaHora, hayFiltros, miles } from '../../utils/reportes';
 const POR_PAGINA = 10;
 const FILTROS_VACIOS = { q: '', desde: '', hasta: '', clasificacion: '', distrito_id: '' };
 
-/** Tabla de evaluaciones con filtros, paginación en servidor y exportación CSV (solo admin). */
-export default function TablaEvaluaciones({ puedeExportar }) {
+/** Tabla de evaluaciones con nombres y documentos (solo personal de salud): filtros y paginación en servidor. */
+export default function TablaEvaluaciones() {
   const [filtros, setFiltros] = useState(FILTROS_VACIOS);
   const [aplicados, setAplicados] = useState(FILTROS_VACIOS);   // los que realmente se consultaron
   const [pagina, setPagina] = useState(0);
   const [datos, setDatos] = useState({ total: 0, items: [] });
   const [distritos, setDistritos] = useState([]);
   const [cargando, setCargando] = useState(true);
-  const [exportando, setExportando] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -46,12 +45,6 @@ export default function TablaEvaluaciones({ puedeExportar }) {
   const buscar = (e) => { e.preventDefault(); setPagina(0); setAplicados(filtros); };
   const limpiar = () => { setFiltros(FILTROS_VACIOS); setAplicados(FILTROS_VACIOS); setPagina(0); };
 
-  const exportar = useCallback(async () => {
-    setExportando(true);
-    try { await reportesService.exportarCsv(aplicados); }
-    catch (e) { setError(mensajeError(e, 'No se pudo exportar el archivo')); }
-    finally { setExportando(false); }
-  }, [aplicados]);
 
   const totalPaginas = Math.max(1, Math.ceil(datos.total / POR_PAGINA));
   const desdeN = datos.total === 0 ? 0 : pagina * POR_PAGINA + 1;
@@ -65,12 +58,6 @@ export default function TablaEvaluaciones({ puedeExportar }) {
           <h2 id="titulo-tabla-eval" className="font-semibold text-slate-800">Detalle de evaluaciones</h2>
           <p className="text-xs text-slate-500 mt-1">Filtra por fecha, banda del modelo, distrito o paciente.</p>
         </div>
-        {puedeExportar && (
-          <button type="button" onClick={exportar} disabled={exportando || datos.total === 0}
-            className="report-btn" title="Descarga un CSV sin nombres ni documentos">
-            <Download className="w-4 h-4" aria-hidden="true" />{exportando ? 'Exportando…' : 'Exportar CSV'}
-          </button>
-        )}
       </div>
 
       <form onSubmit={buscar} className="report-filtros" aria-label="Filtros de evaluaciones">

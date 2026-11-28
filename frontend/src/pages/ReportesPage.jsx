@@ -8,9 +8,11 @@ import BarrasHorizontales from '../components/reportes/BarrasHorizontales';
 import BarraApilada from '../components/reportes/BarraApilada';
 import TarjetaKpi from '../components/reportes/TarjetaKpi';
 import TablaEvaluaciones from '../components/reportes/TablaEvaluaciones';
+import PanelExportacion from '../components/reportes/PanelExportacion';
 import { reportesService } from '../services/reportes';
 import { mensajeError } from '../services/api';
 import { useAuth } from '../context/useAuth';
+import { ROLES } from '../constants/roles';
 import { PERIODOS, fechaCorta, miles, resumenSerie } from '../utils/reportes';
 
 export default function ReportesPage() {
@@ -117,7 +119,8 @@ export default function ReportesPage() {
         </div>
       )}
 
-      <TablaEvaluaciones puedeExportar={user?.rol === 'admin'} />
+      {/* Separación de funciones: el admin exporta datos anonimizados; el detalle con nombres es del personal de salud */}
+      {user?.rol === ROLES.ADMIN ? <PanelExportacion /> : <TablaEvaluaciones />}
     </div>
   );
 }

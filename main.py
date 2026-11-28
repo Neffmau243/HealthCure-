@@ -59,6 +59,15 @@ async def lifespan(app: FastAPI):
     from app.seeds.seed import seed_database
     seed_database()
 
+    # Avisos de configuración insegura (JWT de ejemplo, CORS abierto, cuentas demo con clave por defecto)
+    from app.core.database import SessionLocal
+    from app.core.seguridad import registrar_advertencias
+    _db = SessionLocal()
+    try:
+        registrar_advertencias(settings, _db)
+    finally:
+        _db.close()
+
     yield  # El servidor está corriendo aquí
 
     # --- SHUTDOWN ---

@@ -53,6 +53,14 @@ class Settings(BaseSettings):
             f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
         )
 
+    # --- Acceso ---
+    # El personal de salud lo crea un administrador (Gestión de Usuarios). El registro
+    # público queda APAGADO: abrirlo daría acceso a historias clínicas a cualquiera.
+    REGISTRO_PUBLICO: bool = False
+    # Anti fuerza bruta: intentos fallidos de login permitidos por (IP + correo) en la ventana.
+    LOGIN_MAX_INTENTOS: int = 5
+    LOGIN_VENTANA_SEGUNDOS: int = 900
+
     # --- CORS (permisos de conexión desde el frontend) ---
     # Orígenes permitidos, separados por coma. Ejemplos:
     #   "*"                          → cualquier origen (SOLO desarrollo)

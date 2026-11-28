@@ -24,13 +24,13 @@ from app.services.paciente_service import PacienteService
 from app.schemas.paciente import (
     PacienteCreate, PacienteUpdate, PacienteResponse
 )
-from app.api.deps import get_current_user, require_admin
+from app.api.deps import require_clinico
 
 router = APIRouter(prefix="/pacientes", tags=["Pacientes"])
 
 
 @router.get("/", response_model=list[PacienteResponse])
-def list_pacientes(db: Session = Depends(get_db), _user: dict = Depends(get_current_user)):
+def list_pacientes(db: Session = Depends(get_db), _user: dict = Depends(require_clinico)):
     """
     Listar TODOS los pacientes registrados.
     Usado por el frontend para mostrar la tabla de pacientes.
@@ -47,7 +47,7 @@ def list_pacientes(db: Session = Depends(get_db), _user: dict = Depends(get_curr
 def search_pacientes(
     documento: str,
     db: Session = Depends(get_db),
-    _user: dict = Depends(get_current_user),
+    _user: dict = Depends(require_clinico),
 ):
     """
     Búsqueda parcial de pacientes por documento (autocomplete).
@@ -65,7 +65,7 @@ def search_pacientes(
 def get_paciente_by_documento(
     documento: str,
     db: Session = Depends(get_db),
-    _user: dict = Depends(get_current_user),
+    _user: dict = Depends(require_clinico),
 ):
     """
     Obtener un paciente por documento EXACTO (no parcial).
@@ -82,7 +82,7 @@ def get_paciente_by_documento(
 def get_paciente(
     paciente_id: int,
     db: Session = Depends(get_db),
-    _user: dict = Depends(get_current_user),
+    _user: dict = Depends(require_clinico),
 ):
     """
     Obtener un paciente por su ID.
@@ -99,7 +99,7 @@ def get_paciente(
 def create_paciente(
     data: PacienteCreate,
     db: Session = Depends(get_db),
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(require_clinico),
 ):
     """
     Registrar un paciente nuevo.
@@ -129,7 +129,7 @@ def update_paciente(
     paciente_id: int,
     data: PacienteUpdate,
     db: Session = Depends(get_db),
-    user: dict = Depends(get_current_user),
+    user: dict = Depends(require_clinico),
 ):
     """
     Actualizar datos de un paciente existente.

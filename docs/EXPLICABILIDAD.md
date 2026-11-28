@@ -42,7 +42,7 @@ Si el jurado pregunta, es una limitación real y documentada, no un error de la 
 
 ## 5. API
 
-`GET /api/v1/evaluaciones/{id}/explicacion` (requiere JWT, cualquier rol)
+`GET /api/v1/evaluaciones/{id}/explicacion` (requiere JWT, solo personal de salud)
 
 | Código | Caso |
 |---|---|

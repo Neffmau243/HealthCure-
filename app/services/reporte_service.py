@@ -22,7 +22,7 @@ USO (desde un endpoint):
     return Response(content=pdf_bytes, media_type="application/pdf", ...)
 """
 from io import BytesIO
-from datetime import datetime, date
+from datetime import datetime
 from typing import Optional, List, Tuple
 
 from reportlab.lib import colors
@@ -343,7 +343,6 @@ def _factores(c: canvas.Canvas, cy: float, evaluacion: Evaluacion) -> float:
 def _anexo_pdf(evaluacion: Evaluacion, num_fua: str) -> bytes:
     """Páginas de anexo (observaciones, variables, resultado del modelo y factores)."""
     paciente: Paciente = evaluacion.paciente
-    usuario: Usuario = evaluacion.usuario
 
     buf = BytesIO()
     c = canvas.Canvas(buf, pagesize=(PAGE_W_MM * mm, PAGE_H_MM * mm))

@@ -4,7 +4,7 @@ import { ProtectedRoute } from './ProtectedRoute';
 
 import LoginPage from '../pages/LoginPage';
 import DashboardLayout from '../layouts/DashboardLayout';
-import DashboardPage from '../pages/DashboardPage';
+import InicioPage from '../pages/InicioPage';
 import PacientesPage from '../pages/PacientesPage';
 import TriajePage from '../pages/TriajePage';
 import HistoriasClinicasPage from '../pages/HistoriasClinicasPage'; 
@@ -24,7 +24,7 @@ export default function AppRouter() {
           
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<DashboardLayout />}>
-              <Route index element={<DashboardPage />} />
+              <Route index element={<InicioPage />} />
               <Route path="pacientes" element={<PacientesPage />} />
               <Route path="triaje" element={<TriajePage />} />
               <Route path="historiales" element={<HistoriasClinicasPage />} />

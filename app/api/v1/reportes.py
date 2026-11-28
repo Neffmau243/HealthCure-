@@ -14,7 +14,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user, require_admin
+from app.api.deps import get_current_user, require_admin, require_clinico
 from app.core.database import get_db
 from app.schemas.reporte import DashboardReporte, PaginaEvaluaciones
 from app.services.analitica_service import PERIODOS_PERMITIDOS, AnaliticaService
@@ -51,7 +51,7 @@ def tabla_evaluaciones(
     limit: int = Query(default=20, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
-    _user: dict = Depends(get_current_user),
+    _user: dict = Depends(require_clinico),
 ):
     """Evaluaciones filtradas por fechas, banda, distrito o texto, más recientes primero."""
     try:

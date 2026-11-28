@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import require_admin
 from app.core.database import get_db
-from app.schemas.auditoria import EventoAuditoria, PaginaAuditoria, ResumenAuditoria, VerificacionIntegridad
+from app.schemas.auditoria import PaginaAuditoria, ResumenAuditoria, VerificacionIntegridad
 from app.services.auditoria_service import PERIODOS_PERMITIDOS, AuditoriaService
 
 router = APIRouter(prefix="/auditoria", tags=["Auditoría"])

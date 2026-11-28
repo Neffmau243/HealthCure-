@@ -9,7 +9,7 @@ ante la pregunta «¿quién vio el historial de este paciente?».
 
 | Acción | Ejemplos |
 |---|---|
-| `login` / `login_fallido` | Inicio de sesión correcto; intento rechazado (se guarda el correo intentado, nunca la clave) |
+| `login` / `login_fallido` | Inicio de sesión correcto; intento rechazado o bloqueado por exceso de intentos (se guarda el correo intentado, nunca la clave) |
 | `crear` / `editar` | Paciente, evaluación, atención, control, usuario, distrito, localidad |
 | `activar` / `desactivar` | Cuentas de usuario y catálogos |
 | `consultar` | Ficha de paciente, historial de evaluaciones/atenciones, evolución, listados |

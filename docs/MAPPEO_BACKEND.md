@@ -1054,7 +1054,7 @@ ERRORES:
 **Notas:**
 - No hay DELETE duro en ninguna entidad (soft delete en usuarios/distritos/localidades, no existe en pacientes/evaluaciones)
 - No hay UPDATE de evaluaciones (son inmutables — cada una es una instantanea)
-- Los pacientes tienen permisos: solo el creador o un admin puede editarlos
+- Los pacientes tienen permisos: solo el personal de salud que los registró puede editarlos (el admin no realiza actos clínicos; ver docs/PERMISOS.md)
 - El admin puede crear usuarios con cualquier rol (admin o usuario)
 - **Catálogos (distritos/localidades): el admin los gestiona (CRUD), el doctor solo los LEE**
   para llenar sus formularios (dropdowns en /catalogos/*)

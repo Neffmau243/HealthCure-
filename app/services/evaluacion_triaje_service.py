@@ -29,7 +29,7 @@ NOTA IMPORTANTE:
   Los factores listan respuestas del paciente, no miden cuánto influyó
   cada una en el puntaje. Son informativos, no explicativos.
 """
-from typing import Dict, List
+from typing import List
 
 
 # ====================================================================

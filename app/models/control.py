@@ -12,6 +12,7 @@ nunca queda desactualizado.
 banda_origen = banda del modelo (bajo/moderado/alto) vigente cuando se programó;
 sirve para priorizar la cola de trabajo. Es una instantánea, no cambia después.
 """
+from datetime import datetime
 from sqlalchemy import (
     BigInteger, Column, Date, DateTime, ForeignKey, Index, String, Text, func
 )
@@ -44,7 +45,9 @@ class Control(Base):
     fecha_realizada = Column(DateTime, nullable=True)
     nota_cierre = Column(Text, nullable=True)
 
-    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    # default=datetime.now: la hora la pone la APLICACIÓN (misma zona que usa para decir «hoy»);
+    # así no depende de la zona horaria del servidor de base de datos.
+    created_at = Column(DateTime, default=datetime.now, server_default=func.now(), nullable=False)
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now(), nullable=False)
 
     paciente = relationship("Paciente")

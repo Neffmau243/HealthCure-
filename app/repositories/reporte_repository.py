@@ -10,7 +10,7 @@ son estándar y funcionan igual en MySQL (producción) y SQLite (tests).
 from datetime import date, datetime, time, timedelta
 from typing import Optional
 
-from sqlalchemy import Integer, and_, case, func, or_
+from sqlalchemy import and_, case, func, or_
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.distrito import Distrito

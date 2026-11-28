@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.services.atencion_service import AtencionService
 from app.schemas.atencion import AtencionCreate, AtencionResponse
-from app.api.deps import get_current_user
+from app.api.deps import require_clinico
 from app.services.reporte_service import ReporteService
 
 router = APIRouter(prefix="/atenciones", tags=["Atenciones"])
@@ -29,7 +29,7 @@ router = APIRouter(prefix="/atenciones", tags=["Atenciones"])
 def create_atencion(
     data: AtencionCreate,
     db: Session = Depends(get_db),
-    current_user: dict = Depends(get_current_user),
+    current_user: dict = Depends(require_clinico),
 ):
     """
     REGISTRAR UNA ATENCIÓN (ACTO MÉDICO)
@@ -61,7 +61,7 @@ def list_atenciones(
     limit: int = 50,
     offset: int = 0,
     db: Session = Depends(get_db),
-    _user: dict = Depends(get_current_user),
+    _user: dict = Depends(require_clinico),
 ):
     """
     Listar atenciones paginadas (todas, de todos los pacientes).
@@ -81,7 +81,7 @@ def list_atenciones(
 def get_atenciones_by_paciente(
     paciente_id: int,
     db: Session = Depends(get_db),
-    _user: dict = Depends(get_current_user),
+    _user: dict = Depends(require_clinico),
 ):
     """
     Historial de atenciones de un paciente (más reciente primero).
@@ -94,7 +94,7 @@ def get_atenciones_by_paciente(
 def get_atencion(
     atencion_id: int,
     db: Session = Depends(get_db),
-    _user: dict = Depends(get_current_user),
+    _user: dict = Depends(require_clinico),
 ):
     """
     Obtener una atención por su ID.
@@ -114,7 +114,7 @@ def get_atencion(
 def get_atencion_fua(
     atencion_id: int,
     db: Session = Depends(get_db),
-    _user: dict = Depends(get_current_user),
+    _user: dict = Depends(require_clinico),
 ):
     pdf = ReporteService(db).generar_fua_atencion(atencion_id)
     if pdf is None:

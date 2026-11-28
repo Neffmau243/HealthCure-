@@ -5,20 +5,27 @@ export const ROLES = {
   USUARIO: 'usuario',
 }
 
-// Matriz de permisos por ruta y rol.
-// Todo el personal de salud (usuario) ve lo clínico;
-// solo el admin ve la gestión de usuarios.
+// Matriz de permisos por ruta y rol — SEPARACIÓN DE FUNCIONES (espejo de app/api/deps.py).
+//   · Personal de salud (usuario): todo lo clínico (pacientes, triaje, consultorio,
+//     seguimiento, historias clínicas, atenciones) y los reportes con detalle.
+//   · Administrador (admin): gestión de usuarios, auditoría y reportes agregados.
+//     NO registra ni consulta actos clínicos individuales (mínimo privilegio).
+// El backend es quien manda: si esta tabla se desincroniza, la API igual responde 403.
+const SOLO_SALUD = [ROLES.USUARIO]
+const SOLO_ADMIN = [ROLES.ADMIN]
+const AMBOS = [ROLES.ADMIN, ROLES.USUARIO]
+
 export const PERMISSIONS = {
-  '/dashboard': [ROLES.ADMIN, ROLES.USUARIO],
-  '/dashboard/pacientes': [ROLES.ADMIN, ROLES.USUARIO],
-  '/dashboard/triaje': [ROLES.ADMIN, ROLES.USUARIO],
-  '/dashboard/historiales': [ROLES.ADMIN, ROLES.USUARIO],
-  '/dashboard/consultorio': [ROLES.ADMIN, ROLES.USUARIO],
-  '/dashboard/atenciones': [ROLES.ADMIN, ROLES.USUARIO],
-  '/dashboard/seguimiento': [ROLES.ADMIN, ROLES.USUARIO],
-  '/dashboard/reportes': [ROLES.ADMIN, ROLES.USUARIO],
-  '/dashboard/usuarios': [ROLES.ADMIN],
-  '/dashboard/auditoria': [ROLES.ADMIN],
+  '/dashboard': AMBOS, // cada rol ve su propio inicio (pages/InicioPage.jsx)
+  '/dashboard/pacientes': SOLO_SALUD,
+  '/dashboard/triaje': SOLO_SALUD,
+  '/dashboard/historiales': SOLO_SALUD,
+  '/dashboard/consultorio': SOLO_SALUD,
+  '/dashboard/atenciones': SOLO_SALUD,
+  '/dashboard/seguimiento': SOLO_SALUD,
+  '/dashboard/reportes': AMBOS, // el admin ve agregados y exporta; el personal de salud ve además el detalle
+  '/dashboard/usuarios': SOLO_ADMIN,
+  '/dashboard/auditoria': SOLO_ADMIN,
 }
 
 /** ¿El rol puede ver esta ruta? Rutas sin entrada en PERMISSIONS se permiten. */

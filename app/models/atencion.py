@@ -15,6 +15,7 @@ evaluación que la originó (evaluacion_id), pero no es obligatorio.
 Relaciones: se declaran en UNA sola dirección (desde Atencion hacia el
 resto) para no tener que modificar los modelos Usuario/Paciente/Evaluacion.
 """
+from datetime import datetime
 from sqlalchemy import (
     Column, BigInteger, String, Text, JSON, SmallInteger, DateTime, ForeignKey, Index, func
 )
@@ -61,7 +62,9 @@ class Atencion(Base):
     alerta_clinica = Column(JSON, nullable=True)
 
     # --- Timestamps ---
-    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    # default=datetime.now: la hora la pone la APLICACIÓN (misma zona que usa para decir «hoy»);
+    # así no depende de la zona horaria del servidor de base de datos.
+    created_at = Column(DateTime, default=datetime.now, server_default=func.now(), nullable=False)
     updated_at = Column(
         DateTime, server_default=func.now(),
         onupdate=func.now(),

@@ -33,7 +33,7 @@ from app.schemas.evaluacion import (
     ResumenEvaluaciones,
 )
 from app.exceptions.ml_exceptions import MLException
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, require_clinico
 
 router = APIRouter(prefix="/evaluaciones", tags=["Evaluaciones Cardíacas"])
 
@@ -46,7 +46,7 @@ router = APIRouter(prefix="/evaluaciones", tags=["Evaluaciones Cardíacas"])
 def create_evaluacion(
     data: EvaluacionCreate,
     db: Session = Depends(get_db),
-    current_user: dict = Depends(get_current_user),
+    current_user: dict = Depends(require_clinico),
 ):
     """
     REGISTRAR UNA EVALUACIÓN CARDÍACA
@@ -90,7 +90,7 @@ def list_evaluaciones(
     limit: int = 50,
     offset: int = 0,
     db: Session = Depends(get_db),
-    _user: dict = Depends(get_current_user),
+    _user: dict = Depends(require_clinico),
 ):
     """
     Listar evaluaciones paginadas (todas, de todos los pacientes).
@@ -139,7 +139,7 @@ def get_resumen_evaluaciones(
 def get_evaluaciones_by_paciente(
     paciente_id: int,
     db: Session = Depends(get_db),
-    _user: dict = Depends(get_current_user),
+    _user: dict = Depends(require_clinico),
 ):
     """
     Obtener HISTORIAL de evaluaciones de un paciente.
@@ -156,7 +156,7 @@ def get_evaluaciones_by_paciente(
 def get_evaluacion(
     evaluacion_id: int,
     db: Session = Depends(get_db),
-    _user: dict = Depends(get_current_user),
+    _user: dict = Depends(require_clinico),
 ):
     """
     Obtener una evaluación por su ID.
@@ -173,7 +173,7 @@ def get_evaluacion(
 def get_explicacion_evaluacion(
     evaluacion_id: int,
     db: Session = Depends(get_db),
-    _user: dict = Depends(get_current_user),
+    _user: dict = Depends(require_clinico),
 ):
     """
     EXPLICAR POR QUÉ EL MODELO DIO ESE ÍNDICE (SHAP exacto de XGBoost)
@@ -200,7 +200,7 @@ def get_explicacion_evaluacion(
 def get_evaluacion_fua_pdf(
     evaluacion_id: int,
     db: Session = Depends(get_db),
-    _user: dict = Depends(get_current_user),
+    _user: dict = Depends(require_clinico),
 ):
     """
     DESCARGAR PDF (FORMATO ÚNICO DE ATENCIÓN) DE UNA EVALUACIÓN

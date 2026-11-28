@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.clinica import calcular_edad, calcular_edad_meses
-from app.api.deps import get_current_user
+from app.api.deps import require_clinico
 from app.repositories.paciente_repository import PacienteRepository
 from app.schemas.clinica import RevisionClinicaCreate, AlertaClinica
 from app.services.alerta_clinica_service import evaluar_alertas
@@ -12,7 +12,7 @@ router = APIRouter(prefix="/clinica", tags=["Alertas clínicas"])
 
 
 @router.post("/revisar", response_model=AlertaClinica)
-def revisar(data: RevisionClinicaCreate, db: Session = Depends(get_db), _user: dict = Depends(get_current_user)):
+def revisar(data: RevisionClinicaCreate, db: Session = Depends(get_db), _user: dict = Depends(require_clinico)):
     paciente = PacienteRepository(db).get_by_id(data.paciente_id)
     if paciente is None:
         raise HTTPException(status_code=404, detail="Paciente no encontrado")

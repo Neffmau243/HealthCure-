@@ -101,6 +101,15 @@ class TestEnv:
         return {"Authorization": f"Bearer {self.token(usuario_id, rol)}"}
 
 
+@pytest.fixture(autouse=True)
+def _reiniciar_limite_login():
+    """El límite de intentos de login es estado global: se limpia entre pruebas."""
+    from app.api.v1.auth import limite_login
+    limite_login.reiniciar()
+    yield
+    limite_login.reiniciar()
+
+
 @pytest.fixture()
 def env():
     """

@@ -11,6 +11,7 @@ Diseño clave: Las variables predictoras se guardan AQUÍ y no en
 la tabla pacientes, porque un mismo paciente puede tener diferentes
 valores de presión, colesterol, etc. en diferentes evaluaciones.
 """
+from datetime import datetime
 from sqlalchemy import (
     Column, BigInteger, SmallInteger, Boolean, Enum,
     String, Text, JSON, Numeric, DateTime, ForeignKey, Index, func
@@ -97,7 +98,9 @@ class Evaluacion(Base):
     # Lista de exámenes/controles sugeridos, ej: ["Solicitar perfil lipídico"]
 
     # --- Timestamp ---
-    created_at = Column(DateTime, server_default=func.now(), nullable=False)
+    # default=datetime.now: la hora la pone la APLICACIÓN (misma zona que usa para decir «hoy»);
+    # así no depende de la zona horaria del servidor de base de datos.
+    created_at = Column(DateTime, default=datetime.now, server_default=func.now(), nullable=False)
 
     # --- Relaciones ---
     paciente = relationship("Paciente", back_populates="evaluaciones")

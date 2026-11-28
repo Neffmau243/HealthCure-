@@ -57,6 +57,8 @@ Al levantar el backend con la BD vacía se crean estas cuentas:
 | Médico | `dr.garcia@healthcure.com` | `doctor123` |
 | Enfermera | `ana.martinez@healthcure.com` | `enfermera123` |
 
+> ⚠️ Son cuentas de **demostración**: cámbialas (o desactívalas) antes de presentar con datos reales. El servidor lo avisa en el log al arrancar. Ver [`docs/PERMISOS.md`](docs/PERMISOS.md).
+
 > El frontend **ya está integrado con la API**: el login llama a `POST /api/v1/auth/login` y
 > guarda el JWT. Estas son las cuentas con las que puedes entrar. El backend debe estar
 > corriendo en `http://localhost:8000` (el frontend apunta ahí por defecto y se puede cambiar
@@ -72,7 +74,7 @@ Al levantar el backend con la BD vacía se crean estas cuentas:
 | Predicción ML (probabilidad + clasificación) | ✅ Funcionando |
 | **Triaje Clínico Automático** | ✅ **Implementado** |
 | Endpoints REST (FastAPI + Swagger) | ✅ Funcionando |
-| Autenticación JWT + roles (admin/usuario) | ✅ Funcionando |
+| Autenticación JWT + roles (admin/usuario) con separación de funciones | ✅ Funcionando |
 | Gestión de pacientes | ✅ Funcionando |
 | Atenciones del consultorio (diagnóstico/tratamiento) | ✅ Implementado |
 | Catálogos (distritos/localidades) | ✅ Funcionando |
@@ -228,12 +230,12 @@ Los tests usan **SQLite en memoria** — no necesitan MySQL levantado.
 
 ## 📡 Endpoints Disponibles
 
-### Auth (públicos)
+### Auth (login público; registro deshabilitado por defecto)
 
 | Método | Ruta | Descripción |
 |--------|------|-------------|
-| POST | `/api/v1/auth/register` | Registrar usuario (SIEMPRE rol `usuario`) |
-| POST | `/api/v1/auth/login` | Login → token JWT |
+| POST | `/api/v1/auth/register` | Registro público (**apagado por defecto**: `REGISTRO_PUBLICO=false` → 403; si se enciende, SIEMPRE rol `usuario`) |
+| POST | `/api/v1/auth/login` | Login → token JWT (429 tras 5 intentos fallidos seguidos por IP + correo) |
 | GET | `/api/v1/auth/me` | Datos del usuario autenticado |
 
 ### Pacientes (requiere JWT)
@@ -278,7 +280,7 @@ Agregados calculados en SQL (GROUP BY / COUNT) sobre `evaluaciones`. Las bandas 
 |--------|------|-------------|
 | GET | `/api/v1/reportes/dashboard?dias=30` | KPIs, serie diaria, distribución por banda, distritos, factores y grupos de edad (`dias`: 7, 14, 30, 90, 180, 365) |
 | GET | `/api/v1/reportes/evaluaciones` | Tabla paginada con filtros `desde`, `hasta`, `clasificacion`, `distrito_id`, `q`, `limit`, `offset` |
-| GET | `/api/v1/reportes/evaluaciones/export` | CSV de las evaluaciones filtradas (**solo admin**, sin nombres ni documentos) |
+| GET | `/api/v1/reportes/evaluaciones/export` | CSV de las evaluaciones filtradas (**solo admin**, sin nombres ni documentos; el detalle `reportes/evaluaciones` con nombres es solo del personal de salud) |
 
 ### Seguimiento y continuidad del cuidado (requiere JWT)
 
@@ -325,14 +327,16 @@ manipulaciones. Detalle en [`docs/AUDITORIA.md`](docs/AUDITORIA.md). Requiere la
 | GET/POST | `/api/v1/admin/distritos*` | Gestión de distritos |
 | GET/POST | `/api/v1/admin/localidades*` | Gestión de localidades |
 
-> **Seguridad admin:** el registro público no acepta campo `rol`. Un admin no puede desactivar su propia cuenta ni quitarse el rol. Nadie puede desactivar al último administrador activo.
+> **Separación de funciones:** las rutas de pacientes, evaluaciones, atenciones, seguimiento y revisión clínica son **solo del personal de salud**; el admin recibe 403 (ver [`docs/PERMISOS.md`](docs/PERMISOS.md)). Compartidas: catálogos (lectura), `reportes/dashboard`, `evaluaciones/resumen` y `seguimiento/indicadores`.
+>
+> **Seguridad admin:** el registro público está apagado y no acepta campo `rol`. Un admin no puede desactivar su propia cuenta ni quitarse el rol. Nadie puede desactivar al último administrador activo.
 
 ---
 
 ## 🩺 Flujo de Uso Típico
 
 ```
-1. POST /api/v1/auth/register   → Crear cuenta
+1. (Admin) POST /api/v1/admin/usuarios → Crear la cuenta del profesional
 2. POST /api/v1/auth/login      → Obtener token JWT
 3. GET  /api/v1/catalogos/distritos → Cargar dropdowns
 4. POST /api/v1/pacientes/      → Registrar paciente

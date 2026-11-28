@@ -143,7 +143,7 @@ class PacienteService:
         Solo actualiza los campos que se envíen (excluye_unset=True).
 
         PERMISOS (regla de negocio, vive en el Service no en el controller):
-          - Admin: puede editar CUALQUIER paciente
+          - Solo el personal de salud edita pacientes (el endpoint rechaza al admin con 403).
           - Usuario: solo pacientes que él registró (usuario_creador_id == él)
             Si el paciente no tiene creador (datos del seed/legacy), cualquiera
             puede editarlo — comportamiento por defecto para datos existentes.
@@ -157,15 +157,14 @@ class PacienteService:
             return None
 
         # --- Verificación de permisos ---
-        if current_user_rol != "admin":
-            if (
-                paciente.usuario_creador_id is not None
-                and paciente.usuario_creador_id != current_user_id
-            ):
-                raise PermissionError(
-                    "No tienes permiso para editar este paciente. "
-                    "Solo el usuario que lo registro puede modificarlo."
-                )
+        if (
+            paciente.usuario_creador_id is not None
+            and paciente.usuario_creador_id != current_user_id
+        ):
+            raise PermissionError(
+                "No tienes permiso para editar este paciente. "
+                "Solo el usuario que lo registro puede modificarlo."
+            )
 
         # model_dump(exclude_unset=True) → solo campos que el usuario envió
         update_data = data.model_dump(exclude_unset=True)
