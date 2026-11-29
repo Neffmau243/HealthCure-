@@ -18,7 +18,7 @@ Rutas:
 
 Autenticación: TODOS requieren token JWT válido.
 """
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -199,6 +199,10 @@ def get_explicacion_evaluacion(
 @router.get("/{evaluacion_id}/fua", response_class=Response)
 def get_evaluacion_fua_pdf(
     evaluacion_id: int,
+    incluir_anexo: bool = Query(
+        default=True,
+        description="Incluye el anexo con el resultado del modelo. Usa false para solo el FUA",
+    ),
     db: Session = Depends(get_db),
     _user: dict = Depends(require_clinico),
 ):
@@ -220,7 +224,7 @@ def get_evaluacion_fua_pdf(
     Ejemplo: GET /api/v1/evaluaciones/8/fua
     """
     service = ReporteService(db)
-    pdf = service.generar_fua(evaluacion_id)
+    pdf = service.generar_fua(evaluacion_id, incluir_anexo)
     if pdf is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Evaluación no encontrada")
     return Response(

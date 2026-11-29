@@ -133,7 +133,7 @@ def test_e2e_critico_ml_bajo_alerta_roja_historial_y_ambos_pdf(env,usuarios_base
     assert 'RUTINA' not in ev['triaje_clinico']['nivel_alerta']
     assert ev['observaciones_clinicas']['saturacion_o2'] == 75
     assert env.client.get(f'/api/v1/evaluaciones/{ev["id"]}',headers=h).json() == ev
-    pdf_ev = _pdf_text(env.client.get(f'/api/v1/evaluaciones/{ev["id"]}/fua',headers=h))
+    pdf_ev = _pdf_text(env.client.get(f'/api/v1/evaluaciones/{ev["id"]}/fua?incluir_anexo=true',headers=h))
     assert 'VALORACION' in pdf_ev.upper().replace('Ó','O')
     assert '75%' in pdf_ev
     assert '15 a 30' not in pdf_ev
@@ -144,7 +144,7 @@ def test_e2e_critico_ml_bajo_alerta_roja_historial_y_ambos_pdf(env,usuarios_base
     assert at['alerta_clinica']['origen_evaluacion_id'] == ev['id']
     assert at['observaciones_clinicas'] == {**ev['observaciones_clinicas'],"condicion_materna":"ninguna"}
     assert env.client.get(f'/api/v1/atenciones/by-paciente/{pid}',headers=h).json()[0] == at
-    pdf_at = _pdf_text(env.client.get(f'/api/v1/atenciones/{at["id"]}/fua',headers=h))
+    pdf_at = _pdf_text(env.client.get(f'/api/v1/atenciones/{at["id"]}/fua?incluir_anexo=true',headers=h))
     for contenido in ['Signos de alarma: valoración inmediata','75 %','160 lpm','40 °C','Emergencia','Dolor torácico']:
         assert contenido in pdf_at
     assert '15 a 30' not in pdf_at
@@ -172,7 +172,7 @@ def test_e2e_casos_sin_ml_hasta_el_fua(env,usuarios_base,edad,sexo,condicion,cam
     a = r.json()
     assert a['evaluacion_id'] is None
     assert a['alerta_clinica']['nivel'] == 'inmediata'
-    assert 'Signos de alarma: valoración inmediata' in _pdf_text(env.client.get(f'/api/v1/atenciones/{a["id"]}/fua',headers=h))
+    assert 'Signos de alarma: valoración inmediata' in _pdf_text(env.client.get(f'/api/v1/atenciones/{a["id"]}/fua?incluir_anexo=true',headers=h))
 
 
 def test_e2e_observaciones_no_se_heredan_sin_verificacion_ni_desde_ayer(env,usuarios_base):

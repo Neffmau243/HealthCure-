@@ -36,7 +36,7 @@ from app.models.usuario import Usuario
 from app.repositories.evaluacion_repository import EvaluacionRepository
 from app.repositories.atencion_repository import AtencionRepository
 from app.services.fua_atencion import generar_fua_atencion_pdf
-from app.services.fua_oficial import construir_datos, pagina_fua_oficial, unir_pdfs
+from app.services.fua_oficial import construir_datos, pagina_fua_oficial, resumir, unir_pdfs
 from app.mappers.evaluacion_mapper import EvaluacionMapper
 from app.services.alerta_clinica_service import SIGNOS, SINTOMAS
 
@@ -186,15 +186,39 @@ def _parrafo(c: canvas.Canvas, cy: float, x: float, w: float, texto: str,
 # ============================================================
 # CONSTRUCCIÓN DEL DOCUMENTO
 # ============================================================
+def _recomendacion_para_fua(evaluacion: Evaluacion) -> str:
+    """
+    Texto que se imprime en DIAGNÓSTICOS del FUA de evaluación.
+
+    Una evaluación todavía no tiene diagnóstico médico: hasta que el
+    profesional lo registre en Consultorio, la casilla muestra la
+    recomendación del tamizaje (primera recomendación; si no hay, la acción
+    sugerida). El detalle completo sigue en el anexo.
+    """
+    triaje = EvaluacionMapper.to_response(evaluacion).triaje_clinico
+    if triaje:
+        for recomendacion in triaje.recomendaciones_medicas or []:
+            if recomendacion and str(recomendacion).strip():
+                return resumir(str(recomendacion))
+        if triaje.accion_sugerida:
+            return resumir(triaje.accion_sugerida)
+    return ""
+
+
 def datos_fua_desde_evaluacion(evaluacion: Evaluacion):
     """Datos que se escriben sobre el formulario FUA oficial (página 1)."""
+    obs = evaluacion.observaciones_clinicas or {}
+    recomendacion = _recomendacion_para_fua(evaluacion)
     return construir_datos(
         paciente=evaluacion.paciente,
         usuario=evaluacion.usuario,
         observaciones=evaluacion.observaciones_clinicas,
         fecha=evaluacion.created_at,
         correlativo=evaluacion.id,
-        diagnosticos=[("Tamizaje de riesgo cardiovascular (apoyo de modelo ML)", "")],
+        emergencia=obs.get("tipo_atencion") == "emergencia",
+        referencia=obs.get("tipo_atencion") == "referencia",
+        lugar_atencion=obs.get("lugar_atencion") or "",
+        diagnosticos=[(recomendacion, "")] if recomendacion else [],
     )
 
 
@@ -367,20 +391,24 @@ def _anexo_pdf(evaluacion: Evaluacion, num_fua: str) -> bytes:
     return buf.getvalue()
 
 
-def generar_fua_pdf(evaluacion: Evaluacion) -> bytes:
+def generar_fua_pdf(evaluacion: Evaluacion, incluir_anexo: bool = True) -> bytes:
     """
     Genera el PDF del FUA para una evaluación. Recibe el ORM (con relaciones
-    paciente/usuario accesibles) y devuelve los bytes del PDF:
-      página 1 = formulario FUA oficial llenado + páginas siguientes = anexo.
+    paciente/usuario accesibles) y devuelve los bytes del PDF.
+
+    Por defecto el PDF es UNA sola página: el formulario FUA oficial llenado.
+    El anexo (resultado del modelo, factores y recomendaciones) solo se añade
+    cuando se pide explícitamente con incluir_anexo=True.
     """
     paciente: Paciente = evaluacion.paciente
     usuario: Usuario = evaluacion.usuario
     num_fua = f"FUA-{evaluacion.id:06d}"
 
-    formulario = pagina_fua_oficial(datos_fua_desde_evaluacion(evaluacion))
-    anexo = _anexo_pdf(evaluacion, num_fua)
+    paginas = [pagina_fua_oficial(datos_fua_desde_evaluacion(evaluacion))]
+    if incluir_anexo:
+        paginas.append(_anexo_pdf(evaluacion, num_fua))
     return unir_pdfs(
-        formulario, anexo,
+        *paginas,
         titulo=f"{num_fua} - {paciente.nombre_completo}",
         autor=usuario.nombre,
     )
@@ -395,11 +423,12 @@ class ReporteService:
         self.evaluacion_repo = EvaluacionRepository(db)
         self.atencion_repo = AtencionRepository(db)
 
-    def generar_fua_atencion(self, atencion_id: int) -> Optional[bytes]:
+    def generar_fua_atencion(self, atencion_id: int, incluir_anexo: bool = True) -> Optional[bytes]:
+        """PDF del FUA de una atención + hoja clínica con todo el detalle."""
         atencion = self.atencion_repo.get_by_id(atencion_id)
-        return generar_fua_atencion_pdf(atencion) if atencion else None
+        return generar_fua_atencion_pdf(atencion, incluir_anexo) if atencion else None
 
-    def generar_fua(self, evaluacion_id: int) -> Optional[bytes]:
+    def generar_fua(self, evaluacion_id: int, incluir_anexo: bool = True) -> Optional[bytes]:
         """
         Genera el PDF del FUA para una evaluación por su ID.
 
@@ -410,4 +439,4 @@ class ReporteService:
         evaluacion = self.evaluacion_repo.get_by_id(evaluacion_id)
         if not evaluacion:
             return None
-        return generar_fua_pdf(evaluacion)
+        return generar_fua_pdf(evaluacion, incluir_anexo)

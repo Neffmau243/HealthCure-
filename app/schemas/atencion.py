@@ -8,11 +8,14 @@ Contratos de entrada/salida del acto médico:
 La atención referencia al paciente (obligatorio) y opcionalmente a la
 evaluación cardíaca que la originó.
 """
+import re
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from typing import Optional
 from datetime import datetime
-from app.core.clinica import TipoAtencion, GrupoEtario, CondicionMaterna
+from app.core.clinica import TipoAtencion, GrupoEtario, CondicionMaterna, LugarAtencion
 from app.schemas.clinica import ObservacionesClinicas, AlertaClinica
+from app.schemas.contexto_paciente import DatosMaternos
 
 
 class AtencionCreate(BaseModel):
@@ -39,8 +42,27 @@ class AtencionCreate(BaseModel):
 
     indicaciones: Optional[str] = Field(None, max_length=2000)
 
+    # Código CIE-10 del diagnóstico principal (opcional). Lo elige el médico en
+    # el autocomplete del consultorio y se imprime en la casilla del FUA.
+    cie10: Optional[str] = Field(None, max_length=10)
+
+    @field_validator("cie10")
+    @classmethod
+    def _normalizar_cie10(cls, valor: Optional[str]) -> Optional[str]:
+        """Acepta I10, E11.9 o i10; convierte vacíos en None y rechaza basura."""
+        if valor is None:
+            return None
+        codigo = valor.strip().upper()
+        if not codigo:
+            return None
+        if not re.fullmatch(r"[A-Z][0-9]{2}(\.[0-9A-Z]{1,4})?", codigo):
+            raise ValueError("El código CIE-10 no tiene un formato válido (ej: I10, E11.9)")
+        return codigo
+
     tipo_atencion: TipoAtencion = TipoAtencion.ambulatoria
+    lugar_atencion: LugarAtencion = LugarAtencion.intramural
     condicion_materna: CondicionMaterna = CondicionMaterna.ninguna
+    datos_maternos: Optional[DatosMaternos] = None
     observaciones_clinicas: Optional[ObservacionesClinicas] = None
     # Reutilización explícita y verificada; nunca se heredan signos automáticamente.
     usar_observaciones_evaluacion: bool = False
@@ -72,7 +94,9 @@ class AtencionResponse(BaseModel):
     diagnostico: str
     tratamiento: str
     indicaciones: Optional[str] = None
+    cie10: Optional[str] = None
     tipo_atencion: Optional[TipoAtencion] = None
+    lugar_atencion: Optional[LugarAtencion] = None
     grupo_etario: Optional[GrupoEtario] = None
     condicion_materna: Optional[CondicionMaterna] = None
     edad_al_atender: Optional[int] = None

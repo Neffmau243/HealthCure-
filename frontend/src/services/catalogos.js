@@ -14,4 +14,10 @@ export const catalogosService = {
     })
     return data
   },
+
+  /** GET /catalogos/cie10?q= → códigos CIE-10 que coinciden con el diagnóstico */
+  async cie10(termino, limite = 10) {
+    const { data } = await api.get('/catalogos/cie10', { params: { q: termino, limite } })
+    return data
+  },
 }

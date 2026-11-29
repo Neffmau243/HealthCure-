@@ -21,6 +21,8 @@ from io import BytesIO
 from pypdf import PdfReader
 
 from app.services.reporte_service import generar_fua_pdf
+from app.services.fua_atencion import datos_fua_desde_atencion
+from app.models.atencion import Atencion
 from app.services.fua_oficial import (
     FuaDatos, RUTA_PLANTILLA, PAGE_W, PAGE_H, _codigo_tdi, pagina_fua_oficial, resumir,
 )
@@ -162,7 +164,7 @@ def test_plantilla_oficial_es_una_sola_pagina_sin_texto_de_la_directiva():
 
 
 def test_pagina_1_es_el_formulario_oficial_con_los_datos_del_paciente():
-    paginas = _paginas(generar_fua_pdf(_build_evaluacion()))
+    paginas = _paginas(generar_fua_pdf(_build_evaluacion(), incluir_anexo=True))
     assert len(paginas) >= 2                              # formulario + anexo
     p1 = paginas[0].extract_text()
     for esperado in ["FORMATO ÚNICO DE ATENCIÓN - FUA",     # texto del formulario oficial
@@ -171,6 +173,18 @@ def test_pagina_1_es_el_formulario_oficial_con_los_datos_del_paciente():
                      "00000008", "172.5", "85.3"]:           # correlativo, talla, peso
         assert esperado in p1, esperado
     assert "ANEXO AL FORMATO UNICO DE ATENCION" in paginas[1].extract_text()
+
+
+def test_pagina_1_usa_la_recomendacion_del_modelo_como_diagnostico():
+    """El FUA de evaluación no tiene diagnóstico médico todavía: muestra la recomendación."""
+    p1 = _paginas(generar_fua_pdf(_build_evaluacion()))[0].extract_text()
+    assert "Solicitar perfil lipídico." in p1
+    assert "apoyo de modelo ML" not in p1
+
+
+def test_pagina_1_usa_la_accion_sugerida_si_no_hay_recomendaciones():
+    p1 = _paginas(generar_fua_pdf(_build_evaluacion(recomendaciones_medicas=None)))[0].extract_text()
+    assert "Programar consulta médica de control" in p1
 
 
 def test_pagina_del_formulario_es_oficio():
@@ -190,6 +204,21 @@ def test_formulario_con_seguro_de_otra_iafas_y_emergencia():
                  fecha_atencion=datetime(2026, 11, 1, 23, 5))
     texto = _paginas(pagina_fua_oficial(d))[0].extract_text()
     assert "67011841PSHR006" in texto and "X123" in texto
+
+
+def test_datos_fua_de_la_atencion_marcan_referencia_y_lugar():
+    atencion = Atencion(
+        id=12, tipo_atencion="referencia", lugar_atencion="extramural",
+        condicion_materna="ninguna", diagnostico="Control de prueba",
+        observaciones_clinicas=None, created_at=datetime(2026, 11, 13, 9, 0),
+    )
+    atencion.paciente = _build_paciente()
+    atencion.usuario = _build_usuario()
+
+    datos = datos_fua_desde_atencion(atencion)
+
+    assert datos.referencia is True and datos.emergencia is False
+    assert datos.lugar_atencion == "extramural"
 
 
 def test_codigo_tdi_segun_directiva():
@@ -242,6 +271,25 @@ def _crear_evaluacion_en_bd(env, paciente_id: int, usuario_id: int) -> int:
         db.close()
 
 
+def test_fua_por_defecto_trae_formulario_y_detalle():
+    """El PDF descargable trae el formulario oficial y la hoja con el detalle."""
+    paginas = _paginas(generar_fua_pdf(_build_evaluacion()))
+    assert len(paginas) == 2
+    assert "FUA" in paginas[0].extract_text().upper()
+
+
+def test_fua_sin_anexo_es_una_sola_pagina():
+    assert len(_paginas(generar_fua_pdf(_build_evaluacion(), incluir_anexo=False))) == 1
+
+
+def test_anexo_solo_aparece_si_se_pide():
+    solo = _paginas(generar_fua_pdf(_build_evaluacion(), incluir_anexo=False))
+    con_anexo = _paginas(generar_fua_pdf(_build_evaluacion(), incluir_anexo=True))
+    assert len(solo) == 1
+    assert len(con_anexo) > 1
+    assert "ANEXO AL FORMATO UNICO DE ATENCION" in con_anexo[1].extract_text()
+
+
 def test_endpoint_fua_devuelve_pdf(env, usuarios_base):
     """GET /api/v1/evaluaciones/{id}/fua → 200 con application/pdf."""
     evaluacion_id = _crear_evaluacion_en_bd(
@@ -255,6 +303,19 @@ def test_endpoint_fua_devuelve_pdf(env, usuarios_base):
     assert r.headers["content-type"] == "application/pdf"
     assert "attachment" in r.headers["content-disposition"]
     assert r.content[:5] == b"%PDF-"
+    assert len(_paginas(r.content)) == 2                   # formulario + detalle
+
+
+def test_endpoint_fua_con_anexo(env, usuarios_base):
+    evaluacion_id = _crear_evaluacion_en_bd(
+        env,
+        paciente_id=usuarios_base["paciente_doctor"].id,
+        usuario_id=usuarios_base["doctor"].id,
+    )
+    h = env.auth_header(usuarios_base["doctor"].id, "usuario")
+    r = env.client.get(f"/api/v1/evaluaciones/{evaluacion_id}/fua?incluir_anexo=true", headers=h)
+    assert r.status_code == 200
+    assert len(_paginas(r.content)) > 1
 
 
 def test_endpoint_fua_404_si_no_existe(env, usuarios_base):
