@@ -180,11 +180,17 @@ Ejecutar el script SQL:
 mysql -u root -p healthcure_db < app/resources/schema.sql
 ```
 
-> **Si tu BD ya existe** (creada con schema.sql anterior), aplica las migraciones:
+> **Si tu BD ya existe** (creada con schema.sql anterior), aplica las migraciones **en orden**:
 > ```bash
 > mysql -u root -p healthcure_db < app/resources/migrations/001_triaje_clinico.sql
 > mysql -u root -p healthcure_db < app/resources/migrations/002_atenciones.sql
-> mysql -u root -p healthcure_db < app/resources/migrations/003_cie10_atencion.sql
+> mysql -u root -p healthcure_db < app/resources/migrations/003_contexto_atencion.sql
+> mysql -u root -p healthcure_db < app/resources/migrations/004_alertas_clinicas.sql
+> mysql -u root -p healthcure_db < app/resources/migrations/005_controles.sql
+> mysql -u root -p healthcure_db < app/resources/migrations/006_auditoria.sql
+> mysql -u root -p healthcure_db < app/resources/migrations/007_cie10_atencion.sql
+> mysql -u root -p healthcure_db < app/resources/migrations/008_categoria_paciente.sql
+> mysql -u root -p healthcure_db < app/resources/migrations/009_lugar_atencion.sql
 > ```
 
 ### 5. Configurar variables de entorno
@@ -478,8 +484,8 @@ Es el **corazón diferenciador** de HealthCure. Mientras el modelo ML dice _"0.4
   Con `npm run dev` (puerto 5173) queda el modo desarrollo con recarga instantánea y las
   peticiones `/api/*` se redirigen al 8000. La URL del backend se puede forzar con
   `VITE_API_URL` (ver `frontend/.env.example`); por defecto es relativa (`/api/v1`).
-- **BD nueva:** `schema.sql` ya incluye las columnas de triaje y la tabla `atenciones`
-- **BD existente:** aplicar `app/resources/migrations/001_triaje_clinico.sql`, `002_atenciones.sql` y `003_cie10_atencion.sql` (o `python -m scripts.migrar_cie10_atencion`, que es idempotente)
+- **BD nueva:** `schema.sql` ya incluye todo (triaje, atenciones con `cie10`, controles, auditoría y el contexto de atención)
+- **BD existente:** aplicar las migraciones `001` a `009` en orden (`app/resources/migrations/`); las de columnas nuevas también están como script idempotente: `python -m scripts.migrar_cie10_atencion`, `migrar_contexto_atencion`, `migrar_categoria_paciente` y `migrar_alertas_clinicas`
 
 ---
 

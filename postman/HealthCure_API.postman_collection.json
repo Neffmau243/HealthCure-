@@ -1270,6 +1270,45 @@
             }
           ],
           "response": []
+        },
+        {
+          "name": "Buscar Codigo CIE-10 (diagnostico)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/catalogos/cie10?q=hipertension&limite=5",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "catalogos", "cie10"],
+              "query": [
+                { "key": "q", "value": "hipertension" },
+                { "key": "limite", "value": "5" }
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Autocomplete del diagnostico: busca codigos CIE-10 reales en el catalogo publico de la NLM. Solo viaja el termino, nunca datos del paciente. Requiere token del PERSONAL DE SALUD: el admin recibe 403."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Codigos CIE-10 (200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var response = pm.response.json();",
+                  "    pm.expect(response).to.be.an('array');",
+                  "    pm.expect(response.length).to.be.above(0);",
+                  "    console.log('Primer codigo: ' + response[0].codigo + ' - ' + response[0].descripcion);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
         }
       ]
     },

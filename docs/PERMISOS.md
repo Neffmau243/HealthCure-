@@ -15,7 +15,8 @@ oculte botones) y un test recorre toda la API para comprobarlo.
 | Exportar CSV anonimizado | ❌ 403 | ✅ |
 | Gestión de usuarios (altas, roles, activar/desactivar) | ❌ 403 | ✅ |
 | Catálogos: crear / editar distritos y localidades | ❌ 403 | ✅ |
-| Catálogos: leer (para los formularios) | ✅ | ✅ |
+| Catálogos: leer distritos y localidades (para los formularios) | ✅ | ✅ |
+| Catálogo CIE-10: buscar diagnósticos en el consultorio | ✅ | ❌ 403 |
 | Auditoría y verificación de integridad | ❌ 403 | ✅ |
 
 **Por qué el administrador no ve ni hace actos clínicos:** los datos de salud son datos sensibles (Ley 29733).

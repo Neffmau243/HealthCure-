@@ -8,7 +8,7 @@ def migrar(engine):
         columnas = {columna["name"] for columna in inspect(conexion).get_columns("pacientes")}
         if "contexto_atencion" not in columnas:
             conexion.execute(text("ALTER TABLE pacientes ADD COLUMN contexto_atencion JSON NULL"))
-    print("Migración 005 lista. Los registros e historiales existentes se conservan.")
+    print("Migración 008 lista. Los registros e historiales existentes se conservan.")
 
 
 if __name__ == "__main__":

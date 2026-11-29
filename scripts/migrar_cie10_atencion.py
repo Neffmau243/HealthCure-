@@ -17,7 +17,7 @@ def migrar(engine):
             print(f"Columna añadida: {COLUMNA}")
         else:
             print(f"La columna {COLUMNA} ya existe; no se modifica.")
-    print("Migración 003 lista. Los registros previos conservan NULL en cie10.")
+    print("Migración 007 lista. Los registros previos conservan NULL en cie10.")
 
 
 if __name__ == "__main__":
