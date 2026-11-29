@@ -38,7 +38,7 @@ def test_general_gestante_puerpera_conserva_cada_fua(env):
         for anterior in guardadas:
             respuesta = env.client.get(f"/api/v1/atenciones/{anterior['id']}", headers=h)
             assert respuesta.json() == anterior
-        pdf = env.client.get(f"/api/v1/atenciones/{visita['id']}/fua", headers=h)
+        pdf = env.client.get(f"/api/v1/atenciones/{visita['id']}/fua?incluir_anexo=true", headers=h)
         assert pdf.status_code == 200
         contenido = "\n".join(p.extract_text() for p in PdfReader(BytesIO(pdf.content)).pages[1:])
         assert "Adulto/a" in contenido
@@ -49,7 +49,7 @@ def test_general_gestante_puerpera_conserva_cada_fua(env):
             fecha = datos.get("fecha_probable_parto") or datos.get("fecha_parto")
             assert "/".join(fecha.split("-")[::-1]) in contenido
     # El FUA de la visita gestante sigue mostrando la gestación tras pasar a puérpera.
-    anterior = env.client.get(f"/api/v1/atenciones/{guardadas[1]['id']}/fua", headers=h)
+    anterior = env.client.get(f"/api/v1/atenciones/{guardadas[1]['id']}/fua?incluir_anexo=true", headers=h)
     anexo = "\n".join(p.extract_text() for p in PdfReader(BytesIO(anterior.content)).pages[1:])
     assert "/".join(probable.split("-")[::-1]) in anexo
     assert "Fecha de parto" not in anexo

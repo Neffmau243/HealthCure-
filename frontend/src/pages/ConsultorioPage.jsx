@@ -17,13 +17,14 @@ import { mensajeError } from '../services/api';
 import { Cargando, Alerta, Vacio } from '../components/ui/Feedback';
 import TarjetaTriaje from '../components/triaje/TarjetaTriaje';
 import TarjetaAtencion from '../components/atenciones/TarjetaAtencion';
-import { TIPOS_ATENCION, LUGARES_ATENCION, contextoPaciente, datosMaternos, etiquetaCategoria, etiquetaGrupo, evaluacionDeHoy } from '../utils/clinica';
+import { contextoPaciente, datosMaternos, etiquetaCategoria, etiquetaGrupo, evaluacionDeHoy } from '../utils/clinica';
 import { calcularEdad, etiquetaSexo, nombreCompleto, clasesClasificacion } from '../utils/triaje';
 import MedicionesFuaForm from '../components/atenciones/MedicionesFuaForm';
+import BuscarCie10 from '../components/atenciones/BuscarCie10';
 import { construirObservaciones, formDesdeObservaciones } from '../utils/observaciones';
 import ContextoPacienteForm from '../components/clinica/ContextoPacienteForm';
 
-const FORM_VACIO = { diagnostico: '', tratamiento: '', indicaciones: '', tipo_atencion: 'ambulatoria', lugar_atencion: 'intramural', condicion_materna: 'ninguna', usar_observaciones_evaluacion: false };
+const FORM_VACIO = { diagnostico: '', tratamiento: '', indicaciones: '', cie10: '', tipo_atencion: 'ambulatoria', lugar_atencion: 'intramural', condicion_materna: 'ninguna', usar_observaciones_evaluacion: false };
 const nuevoFormulario = (paciente) => ({ ...FORM_VACIO, ...contextoPaciente(paciente) });
 
 export default function ConsultorioPage() {
@@ -132,6 +133,7 @@ export default function ConsultorioPage() {
         diagnostico: form.diagnostico.trim(),
         tratamiento: form.tratamiento.trim(),
         indicaciones: form.indicaciones.trim() || null,
+        cie10: form.cie10 || null,
         tipo_atencion: form.tipo_atencion,
         lugar_atencion: form.lugar_atencion,
         condicion_materna: form.condicion_materna,
@@ -372,6 +374,18 @@ export default function ConsultorioPage() {
                 className="w-full p-3 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-sky-400 transition"
               />
             </div>
+
+            <BuscarCie10
+              seleccionado={form.cie10}
+              disabled={guardando || cargandoDetalle}
+              onSeleccionar={({ codigo, descripcion }) => setForm((prev) => ({
+                ...prev,
+                cie10: codigo,
+                // Solo rellena el diagnóstico si el médico aún no escribió nada.
+                diagnostico: prev.diagnostico.trim() ? prev.diagnostico : descripcion,
+              }))}
+              onLimpiar={() => setForm((prev) => ({ ...prev, cie10: '' }))}
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>

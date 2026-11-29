@@ -53,7 +53,8 @@ def _atender(env, headers, paciente, **cambios):
 
 
 def _pdf(env, headers, atencion_id):
-    r = env.client.get(f"/api/v1/atenciones/{atencion_id}/fua", headers=headers)
+    # El contexto de la visita se imprime en el anexo, que ya no va por defecto.
+    r = env.client.get(f"/api/v1/atenciones/{atencion_id}/fua?incluir_anexo=true", headers=headers)
     assert r.status_code == 200, r.text
     assert r.headers["content-type"] == "application/pdf"
     assert f"fua_atencion_{atencion_id}.pdf" in r.headers["content-disposition"]

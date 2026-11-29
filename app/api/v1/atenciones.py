@@ -13,7 +13,7 @@ Rutas:
 
 Autenticación: TODOS requieren token JWT válido.
 """
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -113,10 +113,15 @@ def get_atencion(
 @router.get("/{atencion_id}/fua", response_class=Response)
 def get_atencion_fua(
     atencion_id: int,
+    incluir_anexo: bool = Query(
+        default=True,
+        description="Incluye la hoja clínica con el resultado del modelo y el acto médico. Usa false para solo el FUA",
+    ),
     db: Session = Depends(get_db),
     _user: dict = Depends(get_current_user),
 ):
-    pdf = ReporteService(db).generar_fua_atencion(atencion_id)
+    """PDF de la atención: FUA oficial + hoja clínica con el resultado del modelo."""
+    pdf = ReporteService(db).generar_fua_atencion(atencion_id, incluir_anexo)
     if pdf is None:
         raise HTTPException(status_code=404, detail="Atención no encontrada")
     return Response(content=pdf, media_type="application/pdf", headers={

@@ -52,6 +52,11 @@ class Atencion(Base):
     indicaciones = Column(Text, nullable=True)
     # Indicaciones generales (dieta, exámenes auxiliares, cita de control)
 
+    cie10 = Column(String(10), nullable=True)
+    # Código CIE-10 del diagnóstico principal (opcional).
+    # NULL en los registros anteriores a la migración 003 y cuando el
+    # profesional no eligió un código del catálogo.
+
     # Instantánea de la visita. NULL identifica registros anteriores a la migración.
     tipo_atencion = Column(String(20), nullable=True)
     lugar_atencion = Column(String(20), nullable=True)

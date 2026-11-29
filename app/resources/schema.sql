@@ -165,6 +165,7 @@ CREATE TABLE atenciones (
     diagnostico     TEXT         NOT NULL,
     tratamiento     TEXT         NOT NULL,
     indicaciones    TEXT         NULL,
+    cie10           VARCHAR(10)  NULL,
 
     tipo_atencion       VARCHAR(20) NULL,
     lugar_atencion      VARCHAR(20) NULL,

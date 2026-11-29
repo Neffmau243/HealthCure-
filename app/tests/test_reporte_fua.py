@@ -164,7 +164,7 @@ def test_plantilla_oficial_es_una_sola_pagina_sin_texto_de_la_directiva():
 
 
 def test_pagina_1_es_el_formulario_oficial_con_los_datos_del_paciente():
-    paginas = _paginas(generar_fua_pdf(_build_evaluacion()))
+    paginas = _paginas(generar_fua_pdf(_build_evaluacion(), incluir_anexo=True))
     assert len(paginas) >= 2                              # formulario + anexo
     p1 = paginas[0].extract_text()
     for esperado in ["FORMATO ÚNICO DE ATENCIÓN - FUA",     # texto del formulario oficial
@@ -271,6 +271,25 @@ def _crear_evaluacion_en_bd(env, paciente_id: int, usuario_id: int) -> int:
         db.close()
 
 
+def test_fua_por_defecto_trae_formulario_y_detalle():
+    """El PDF descargable trae el formulario oficial y la hoja con el detalle."""
+    paginas = _paginas(generar_fua_pdf(_build_evaluacion()))
+    assert len(paginas) == 2
+    assert "FUA" in paginas[0].extract_text().upper()
+
+
+def test_fua_sin_anexo_es_una_sola_pagina():
+    assert len(_paginas(generar_fua_pdf(_build_evaluacion(), incluir_anexo=False))) == 1
+
+
+def test_anexo_solo_aparece_si_se_pide():
+    solo = _paginas(generar_fua_pdf(_build_evaluacion(), incluir_anexo=False))
+    con_anexo = _paginas(generar_fua_pdf(_build_evaluacion(), incluir_anexo=True))
+    assert len(solo) == 1
+    assert len(con_anexo) > 1
+    assert "ANEXO AL FORMATO UNICO DE ATENCION" in con_anexo[1].extract_text()
+
+
 def test_endpoint_fua_devuelve_pdf(env, usuarios_base):
     """GET /api/v1/evaluaciones/{id}/fua → 200 con application/pdf."""
     evaluacion_id = _crear_evaluacion_en_bd(
@@ -284,6 +303,19 @@ def test_endpoint_fua_devuelve_pdf(env, usuarios_base):
     assert r.headers["content-type"] == "application/pdf"
     assert "attachment" in r.headers["content-disposition"]
     assert r.content[:5] == b"%PDF-"
+    assert len(_paginas(r.content)) == 2                   # formulario + detalle
+
+
+def test_endpoint_fua_con_anexo(env, usuarios_base):
+    evaluacion_id = _crear_evaluacion_en_bd(
+        env,
+        paciente_id=usuarios_base["paciente_doctor"].id,
+        usuario_id=usuarios_base["doctor"].id,
+    )
+    h = env.auth_header(usuarios_base["doctor"].id, "usuario")
+    r = env.client.get(f"/api/v1/evaluaciones/{evaluacion_id}/fua?incluir_anexo=true", headers=h)
+    assert r.status_code == 200
+    assert len(_paginas(r.content)) > 1
 
 
 def test_endpoint_fua_404_si_no_existe(env, usuarios_base):

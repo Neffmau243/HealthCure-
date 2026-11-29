@@ -86,6 +86,7 @@ class AtencionService:
             diagnostico=data.diagnostico,
             tratamiento=data.tratamiento,
             indicaciones=data.indicaciones,
+            cie10=data.cie10,
             tipo_atencion=data.tipo_atencion.value,
             lugar_atencion=data.lugar_atencion.value,
             condicion_materna=data.condicion_materna.value,

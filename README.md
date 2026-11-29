@@ -182,6 +182,7 @@ mysql -u root -p healthcure_db < app/resources/schema.sql
 > ```bash
 > mysql -u root -p healthcure_db < app/resources/migrations/001_triaje_clinico.sql
 > mysql -u root -p healthcure_db < app/resources/migrations/002_atenciones.sql
+> mysql -u root -p healthcure_db < app/resources/migrations/003_cie10_atencion.sql
 > ```
 
 ### 5. Configurar variables de entorno
@@ -285,6 +286,7 @@ Agregados calculados en SQL (GROUP BY / COUNT) sobre `evaluaciones`. Las bandas 
 |--------|------|-------------|
 | GET | `/api/v1/catalogos/distritos` | Distritos activos |
 | GET | `/api/v1/catalogos/localidades?distrito_id=1` | Localidades activas |
+| GET | `/api/v1/catalogos/cie10?q=hipertensión` | Búsqueda de códigos CIE-10 para el diagnóstico (acepta términos en español, devuelve **descripciones en inglés**; solo viaja el término, nunca datos del paciente) |
 
 ### Admin (requiere JWT + rol admin)
 
@@ -434,13 +436,15 @@ Es el **corazón diferenciador** de HealthCure. Mientras el modelo ML dice _"0.4
 - **Figuras del modelo:** `python scripts/generar_figuras.py` — genera ROC, precision-recall, matriz de confusión, calibración, importancia de variables, barrido de umbral y distribución de riesgo en `docs/figuras/`. No reentrena: carga el `.joblib` y **verifica** que las métricas coincidan con la ficha técnica.
 - **Modelo actual (v2.0.0):** XGBoost · ROC AUC 0.840 · PR AUC 0.354 · Recall 0.82 · F1 0.36 · PPV banda `alto` 27.2% (detalle completo en [`docs/MODELO_ML.md`](docs/MODELO_ML.md))
 - **Postman:** `postman/HealthCure_API.postman_collection.json` con todos los endpoints
+- **Catálogo CIE-10:** `GET /api/v1/catalogos/cie10` consulta el catálogo público de la NLM y traduce el término con `SINONIMOS` en `app/services/cie10_service.py` (español → inglés). Solo se traduce la **búsqueda**; el código elegido siempre es CIE-10 real y el médico lo confirma. No se usa la ICD-API de la OMS porque su ICD-10 solo está en inglés y no ofrece búsqueda por texto (el español existe únicamente en ICD-11, cuyos códigos no sirven para el FUA). Para ampliar vocabulario, añade entradas a ese diccionario.
+- **PDF del FUA:** dos páginas. (1) El formulario oficial con el CIE-10 impreso. (2) Una hoja clínica compacta con el resultado del modelo (banda, índice, semáforo), alertas de urgencia, signos, diagnóstico con CIE-10, tratamiento, indicaciones y recomendaciones. La hoja está maquetada para caber en una página. Con `?incluir_anexo=false` se descarga solo el formulario, en una página.
 - **Frontend:** vive en `frontend/`. El backend sirve su build (`frontend/dist`) en el mismo
   puerto 8000, así que para el uso normal solo hay que compilar: `cd frontend && npm run build`.
   Con `npm run dev` (puerto 5173) queda el modo desarrollo con recarga instantánea y las
   peticiones `/api/*` se redirigen al 8000. La URL del backend se puede forzar con
   `VITE_API_URL` (ver `frontend/.env.example`); por defecto es relativa (`/api/v1`).
 - **BD nueva:** `schema.sql` ya incluye las columnas de triaje y la tabla `atenciones`
-- **BD existente:** aplicar `app/resources/migrations/001_triaje_clinico.sql` y `002_atenciones.sql`
+- **BD existente:** aplicar `app/resources/migrations/001_triaje_clinico.sql`, `002_atenciones.sql` y `003_cie10_atencion.sql` (o `python -m scripts.migrar_cie10_atencion`, que es idempotente)
 
 ---
 
