@@ -7,12 +7,12 @@ Cubre:
   - Test de INTEGRACIÓN del endpoint GET /api/v1/evaluaciones/{id}/fua
     (con SQLite en memoria, igual que el resto de la suite).
 
-El PDF tiene DOS partes:
+El PDF contiene solo el formulario oficial por defecto:
   - página 1: el formulario FUA OFICIAL del SIS (plantilla) con los datos escritos encima
-  - páginas siguientes: anexo dibujado con ReportLab (resultado del modelo, factores...)
+  - páginas siguientes, solo si se solicita: anexo con resultado del modelo y factores
 
 Los tests verifican el header %PDF, que la página 1 contenga el texto del formulario
-oficial MÁS los datos del paciente, y que el anexo exista; el aspecto visual se valida
+oficial MÁS los datos del paciente, y que el anexo sea opcional; el aspecto visual se valida
 abriendo el archivo.
 """
 from datetime import datetime, date
@@ -21,7 +21,7 @@ from io import BytesIO
 from pypdf import PdfReader
 
 from app.services.reporte_service import generar_fua_pdf
-from app.services.fua_atencion import datos_fua_desde_atencion
+from app.services.fua_atencion import datos_fua_desde_atencion, generar_fua_atencion_pdf
 from app.models.atencion import Atencion
 from app.services.fua_oficial import (
     FuaDatos, RUTA_PLANTILLA, PAGE_W, PAGE_H, _codigo_tdi, pagina_fua_oficial, resumir,
@@ -175,16 +175,36 @@ def test_pagina_1_es_el_formulario_oficial_con_los_datos_del_paciente():
     assert "ANEXO AL FORMATO UNICO DE ATENCION" in paginas[1].extract_text()
 
 
-def test_pagina_1_usa_la_recomendacion_del_modelo_como_diagnostico():
-    """El FUA de evaluación no tiene diagnóstico médico todavía: muestra la recomendación."""
-    p1 = _paginas(generar_fua_pdf(_build_evaluacion()))[0].extract_text()
-    assert "Solicitar perfil lipídico." in p1
-    assert "apoyo de modelo ML" not in p1
+def test_pagina_1_describe_el_tamizaje_sin_presentarlo_como_diagnostico():
+    paginas = _paginas(generar_fua_pdf(_build_evaluacion()))
+    assert len(paginas) == 1
+    texto = paginas[0].extract_text()
+    for esperado in [
+        "Tamizaje cardiovascular", "no es diagnóstico médico",
+        "Banda del modelo: MODERADO", "45.92/100",
+        "Factores: Hipertensión Arterial; Diabetes Mellitus",
+        "Protectores: No Fumador", "Orientación: Solicitar perfil lipídico.",
+    ]:
+        assert esperado in texto, esperado
+    assert "%" not in texto
+
+
+def test_descripcion_tamizaje_recupera_factores_de_evaluacion_antigua():
+    evaluacion = _build_evaluacion(
+        clasificacion="bajo", probabilidad=0.15, nivel_alerta=None,
+        factores_riesgo_detectados=None, factores_protectores=None,
+        recomendaciones_medicas=None,
+    )
+    texto = _paginas(generar_fua_pdf(evaluacion))[0].extract_text()
+    assert "Banda del modelo: BAJO" in texto
+    assert "15.00/100" in texto
+    assert "Factores: Hipertensión Arterial" in texto
+    assert "Protectores:" in texto
 
 
 def test_pagina_1_usa_la_accion_sugerida_si_no_hay_recomendaciones():
     p1 = _paginas(generar_fua_pdf(_build_evaluacion(recomendaciones_medicas=None)))[0].extract_text()
-    assert "Programar consulta médica de control" in p1
+    assert "Orientación: Programar consulta médica de control" in p1
 
 
 def test_pagina_del_formulario_es_oficio():
@@ -271,11 +291,28 @@ def _crear_evaluacion_en_bd(env, paciente_id: int, usuario_id: int) -> int:
         db.close()
 
 
-def test_fua_por_defecto_trae_formulario_y_detalle():
-    """El PDF descargable trae el formulario oficial y la hoja con el detalle."""
+def test_fua_por_defecto_trae_solo_el_formulario_oficial():
+    """La descarga normal no agrega el anexo clínico."""
     paginas = _paginas(generar_fua_pdf(_build_evaluacion()))
-    assert len(paginas) == 2
+    assert len(paginas) == 1
     assert "FUA" in paginas[0].extract_text().upper()
+    assert "ANEXO AL FORMATO" not in paginas[0].extract_text()
+
+
+def test_fua_atencion_por_defecto_no_remite_a_un_anexo_ausente():
+    atencion = Atencion(
+        id=12, diagnostico="Diagnóstico extenso " * 10, cie10="I10",
+        created_at=datetime(2026, 11, 29, 9, 0),
+    )
+    atencion.paciente = _build_paciente()
+    atencion.usuario = _build_usuario()
+
+    paginas = _paginas(generar_fua_atencion_pdf(atencion))
+
+    assert len(paginas) == 1
+    texto = paginas[0].extract_text()
+    assert "I10" in texto
+    assert "ver anexo" not in texto
 
 
 def test_fua_sin_anexo_es_una_sola_pagina():
@@ -283,7 +320,7 @@ def test_fua_sin_anexo_es_una_sola_pagina():
 
 
 def test_anexo_solo_aparece_si_se_pide():
-    solo = _paginas(generar_fua_pdf(_build_evaluacion(), incluir_anexo=False))
+    solo = _paginas(generar_fua_pdf(_build_evaluacion()))
     con_anexo = _paginas(generar_fua_pdf(_build_evaluacion(), incluir_anexo=True))
     assert len(solo) == 1
     assert len(con_anexo) > 1
@@ -303,7 +340,7 @@ def test_endpoint_fua_devuelve_pdf(env, usuarios_base):
     assert r.headers["content-type"] == "application/pdf"
     assert "attachment" in r.headers["content-disposition"]
     assert r.content[:5] == b"%PDF-"
-    assert len(_paginas(r.content)) == 2                   # formulario + detalle
+    assert len(_paginas(r.content)) == 1                   # solo formulario oficial
 
 
 def test_endpoint_fua_con_anexo(env, usuarios_base):

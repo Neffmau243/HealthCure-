@@ -200,8 +200,8 @@ def get_explicacion_evaluacion(
 def get_evaluacion_fua_pdf(
     evaluacion_id: int,
     incluir_anexo: bool = Query(
-        default=True,
-        description="Incluye el anexo con el resultado del modelo. Usa false para solo el FUA",
+        default=False,
+        description="Añade el anexo clínico solo si se solicita. Por defecto descarga solo el FUA oficial",
     ),
     db: Session = Depends(get_db),
     _user: dict = Depends(require_clinico),
@@ -209,13 +209,10 @@ def get_evaluacion_fua_pdf(
     """
     DESCARGAR PDF (FORMATO ÚNICO DE ATENCIÓN) DE UNA EVALUACIÓN
 
-    Genera un PDF descargable en tamaño oficio peruano (215x330mm) con:
-      - Datos del paciente
-      - Datos de la atención y profesional
-      - Variables preventivas y factores de riesgo
-      - Resultado del modelo + triaje clínico (semáforo de color)
-      - Factores detectados, protectores y recomendaciones
-      - Sección de firmas para completar a mano
+    Genera solo el formulario FUA oficial en tamaño oficio peruano
+    (215x330mm), con los datos del paciente, atención, mediciones y profesional
+    en sus casillas. El anexo con el resultado del modelo, factores y
+    recomendaciones se añade únicamente con incluir_anexo=true.
 
     Respuesta:
       200 → application/pdf (adjunto descargable)

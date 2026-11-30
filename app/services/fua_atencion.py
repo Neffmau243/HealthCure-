@@ -1,8 +1,8 @@
 """
 FUA final por visita, disponible con o sin evaluación cardiovascular.
 
-Página 1 = formulario FUA OFICIAL del SIS llenado (ver fua_oficial.py).
-Página 2 = HOJA CLÍNICA compacta con TODO lo que el formulario oficial no
+Por defecto, solo el formulario FUA OFICIAL del SIS llenado (ver fua_oficial.py).
+Página 2 (opcional) = HOJA CLÍNICA compacta con TODO lo que el formulario oficial no
            tiene espacio para mostrar: resultado del modelo (banda, índice,
            semáforo), alertas de urgencia, signos y síntomas, diagnóstico
            con su CIE-10, tratamiento, indicaciones, factores y recomendaciones.
@@ -50,8 +50,6 @@ def datos_fua_desde_atencion(atencion):
             diagnosticos[0] = (diagnosticos[0][0], atencion.cie10)
         else:
             diagnosticos = [("", atencion.cie10)]
-    if len(lineas) > 5 or any(len(" ".join(l.split())) > 78 for l in lineas[:5]):
-        diagnosticos[-1] = (diagnosticos[-1][0].rstrip("…") + "… (ver anexo)", "")
     return construir_datos(
         paciente=atencion.paciente,
         usuario=atencion.usuario,
@@ -66,12 +64,10 @@ def datos_fua_desde_atencion(atencion):
     )
 
 
-def generar_fua_atencion_pdf(atencion, incluir_anexo: bool = True) -> bytes:
+def generar_fua_atencion_pdf(atencion, incluir_anexo: bool = False) -> bytes:
     """
-    Formulario FUA oficial (página 1) + hoja clínica con todo el detalle.
-
-    Con incluir_anexo=False devuelve solo el formulario, para quien lo
-    presente al SIS sin el resumen clínico.
+    Formulario FUA oficial de una página con los datos en sus casillas.
+    La hoja clínica con el detalle solo se añade con incluir_anexo=True.
     """
     paginas = [pagina_fua_oficial(datos_fua_desde_atencion(atencion))]
     if incluir_anexo:

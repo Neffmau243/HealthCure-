@@ -77,9 +77,10 @@ calculadas por el cliente. Para conservar compatibilidad, si clientes anteriores
 omiten el contexto en una **nueva** visita se usan `ambulatoria` y `ninguna`.
 
 Los endpoints de lectura de atenciones devuelven los cuatro campos. La nueva ruta
-`GET /api/v1/atenciones/{id}/fua` descarga un FUA por atención con contexto,
-diagnóstico, tratamiento, indicaciones, profesional y evaluación ML si se vinculó.
-Funciona también sin evaluación, incluido el caso de menores.
+`GET /api/v1/atenciones/{id}/fua` descarga solo el formulario oficial de una página,
+con contexto, diagnóstico, CIE-10 y profesional en sus casillas. Funciona también
+sin evaluación, incluido el caso de menores. El tratamiento, las indicaciones y
+el detalle de la evaluación vinculada se añaden solo con `?incluir_anexo=true`.
 
 El PDF por evaluación (`GET /api/v1/evaluaciones/{id}/fua`) sigue disponible como
 reporte de tamizaje; no identifica una visita final concreta, porque una misma

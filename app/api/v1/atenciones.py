@@ -114,13 +114,13 @@ def get_atencion(
 def get_atencion_fua(
     atencion_id: int,
     incluir_anexo: bool = Query(
-        default=True,
-        description="Incluye la hoja clínica con el resultado del modelo y el acto médico. Usa false para solo el FUA",
+        default=False,
+        description="Añade la hoja clínica solo si se solicita. Por defecto descarga solo el FUA oficial",
     ),
     db: Session = Depends(get_db),
     _user: dict = Depends(require_clinico),
 ):
-    """PDF de la atención: FUA oficial + hoja clínica con el resultado del modelo."""
+    """FUA oficial de una página. La hoja clínica requiere incluir_anexo=true."""
     pdf = ReporteService(db).generar_fua_atencion(atencion_id, incluir_anexo)
     if pdf is None:
         raise HTTPException(status_code=404, detail="Atención no encontrada")

@@ -261,12 +261,14 @@ def test_fua_de_la_atencion_es_una_pagina_y_trae_el_cie10(env, usuarios_base):
         },
     ).json()
 
-    resp = env.client.get(f"/api/v1/atenciones/{creada['id']}/fua?incluir_anexo=false", headers=headers)
+    resp = env.client.get(f"/api/v1/atenciones/{creada['id']}/fua", headers=headers)
 
     assert resp.status_code == 200, resp.text
     paginas = PdfReader(BytesIO(resp.content)).pages
     assert len(paginas) == 1
     assert "I10" in paginas[0].extract_text()
+    assert "Hipertensión arterial esencial" in paginas[0].extract_text()
+    assert "Banda del modelo:" not in paginas[0].extract_text()
 
 
 def test_fua_de_la_atencion_puede_incluir_el_anexo(env, usuarios_base):
