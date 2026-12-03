@@ -106,3 +106,24 @@ def require_admin(current_user: dict = Depends(get_current_user)) -> dict:
             detail="Se requiere rol de administrador",
         )
     return current_user
+
+
+def require_clinico(current_user: dict = Depends(get_current_user)) -> dict:
+    """
+    DEPENDENCY: Verifica que el usuario sea PERSONAL DE SALUD (rol "usuario").
+
+    Separación de funciones:
+      - Personal de salud → registra pacientes, evalúa, atiende, programa controles
+        y consulta historias clínicas.
+      - Administrador     → gestiona usuarios, catálogos, auditoría y reportes agregados.
+        NO realiza ni consulta actos clínicos individuales (mínimo privilegio sobre
+        datos de salud, Ley 29733).
+
+    Si el rol no es "usuario" → retorna 403 (Forbidden).
+    """
+    if current_user["rol"] != "usuario":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Esta acción es exclusiva del personal de salud",
+        )
+    return current_user

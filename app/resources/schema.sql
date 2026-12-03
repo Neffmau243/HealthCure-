@@ -129,6 +129,16 @@ CREATE TABLE evaluaciones (
     probabilidad            DECIMAL(7,6) NOT NULL,
     clasificacion           ENUM('bajo', 'moderado', 'alto') NOT NULL,
     modelo_version          VARCHAR(50)  NULL,
+    observaciones_clinicas  JSON NULL,
+    alerta_clinica          JSON NULL,
+
+    -- Triaje clínico (interpretación para médicos/enfermeros)
+    nivel_alerta            VARCHAR(100) NULL,
+    codigo_color            VARCHAR(20)  NULL,
+    accion_sugerida         TEXT         NULL,
+    factores_riesgo_detectados JSON     NULL,
+    factores_protectores    JSON         NULL,
+    recomendaciones_medicas JSON         NULL,
 
     created_at              DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -141,4 +151,107 @@ CREATE TABLE evaluaciones (
 
     INDEX ix_evaluaciones_paciente_id (paciente_id),
     INDEX ix_evaluaciones_created_at (created_at)
+);
+-- ============================================================
+-- 6. ATENCIONES (acto médico del consultorio)
+-- ============================================================
+CREATE TABLE atenciones (
+    id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+    paciente_id     BIGINT       NOT NULL,
+    evaluacion_id   BIGINT       NULL,
+    usuario_id      BIGINT       NOT NULL,
+
+    diagnostico     TEXT         NOT NULL,
+    tratamiento     TEXT         NOT NULL,
+    indicaciones    TEXT         NULL,
+
+    tipo_atencion       VARCHAR(20) NULL,
+    grupo_etario        VARCHAR(20) NULL,
+    condicion_materna   VARCHAR(20) NULL,
+    edad_al_atender     SMALLINT NULL,
+    observaciones_clinicas JSON NULL,
+    alerta_clinica JSON NULL,
+
+    created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_atencion_paciente
+        FOREIGN KEY (paciente_id) REFERENCES pacientes(id)
+        ON DELETE RESTRICT,
+    CONSTRAINT fk_atencion_evaluacion
+        FOREIGN KEY (evaluacion_id) REFERENCES evaluaciones(id)
+        ON DELETE SET NULL,
+    CONSTRAINT fk_atencion_usuario
+        FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+        ON DELETE RESTRICT,
+
+    INDEX ix_atenciones_paciente_id (paciente_id),
+    INDEX ix_atenciones_created_at (created_at)
+);
+
+-- ============================================================
+-- 7. CONTROLES (seguimiento del paciente)
+-- ============================================================
+CREATE TABLE controles (
+    id               BIGINT AUTO_INCREMENT PRIMARY KEY,
+    paciente_id      BIGINT       NOT NULL,
+    evaluacion_id    BIGINT       NULL,
+    atencion_id      BIGINT       NULL,
+    usuario_id       BIGINT       NOT NULL,
+    responsable_id   BIGINT       NULL,
+
+    fecha_programada DATE         NOT NULL,
+    motivo           VARCHAR(200) NOT NULL,
+    banda_origen     VARCHAR(10)  NULL,
+
+    estado           VARCHAR(15)  NOT NULL DEFAULT 'pendiente',
+    fecha_realizada  DATETIME     NULL,
+    nota_cierre      TEXT         NULL,
+
+    created_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_control_paciente    FOREIGN KEY (paciente_id)    REFERENCES pacientes(id)    ON DELETE RESTRICT,
+    CONSTRAINT fk_control_evaluacion  FOREIGN KEY (evaluacion_id)  REFERENCES evaluaciones(id) ON DELETE SET NULL,
+    CONSTRAINT fk_control_atencion    FOREIGN KEY (atencion_id)    REFERENCES atenciones(id)   ON DELETE SET NULL,
+    CONSTRAINT fk_control_usuario     FOREIGN KEY (usuario_id)     REFERENCES usuarios(id)     ON DELETE RESTRICT,
+    CONSTRAINT fk_control_responsable FOREIGN KEY (responsable_id) REFERENCES usuarios(id)     ON DELETE SET NULL,
+
+    INDEX ix_controles_paciente_id (paciente_id),
+    INDEX ix_controles_estado_fecha (estado, fecha_programada)
+);
+
+-- ============================================================
+-- 8. AUDITORÍA (bitácora de solo agregar, con cadena de hash)
+-- ============================================================
+CREATE TABLE auditoria (
+    id             BIGINT AUTO_INCREMENT PRIMARY KEY,
+    fecha          DATETIME     NOT NULL,
+
+    usuario_id     BIGINT       NULL,
+    usuario        VARCHAR(150) NULL,
+    rol            VARCHAR(20)  NULL,
+
+    accion         VARCHAR(20)  NOT NULL,
+    modulo         VARCHAR(30)  NOT NULL,
+    entidad        VARCHAR(30)  NULL,
+    entidad_id     BIGINT       NULL,
+    descripcion    VARCHAR(255) NOT NULL,
+
+    metodo         VARCHAR(10)  NOT NULL,
+    ruta           VARCHAR(255) NOT NULL,
+    codigo_estado  INT          NOT NULL,
+    exito          BOOLEAN      NOT NULL DEFAULT TRUE,
+
+    ip             VARCHAR(45)  NULL,
+    user_agent     VARCHAR(255) NULL,
+    detalle        TEXT         NULL,
+
+    hash_previo    VARCHAR(64)  NULL,
+    hash           VARCHAR(64)  NOT NULL,
+
+    INDEX ix_auditoria_fecha (fecha),
+    INDEX ix_auditoria_usuario_id (usuario_id),
+    INDEX ix_auditoria_modulo_accion (modulo, accion),
+    INDEX ix_auditoria_entidad (entidad, entidad_id)
 );

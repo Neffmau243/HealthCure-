@@ -2,6 +2,9 @@
 
 > Documento tecnico de referencia: rutas, flujos, CRUD, datos de entrada/salida, y arquitectura ML.
 > Generado a partir del codigo fuente actual del proyecto.
+>
+> ⚠️ Este documento **no incluye** el router `atenciones` (consultorio) agregado después.
+> Para el mapa actualizado de backend + frontend integrados ver `MAPEO_RUTAS_FRONT_BACK.md`.
 
 ---
 
@@ -690,7 +693,7 @@ DATOS QUE SE GUARDAN EN MySQL (tabla evaluaciones):
   dificultad_para_caminar → FALSE
   probabilidad            → 0.734521  ← calculado por el ML
   clasificacion           → "alto"     ← calculado por el ML
-  modelo_version          → "1.0.0"
+  modelo_version          → "2.0.0"
   created_at              → CURRENT_TIMESTAMP
 
 RESPUESTA (201):
@@ -709,7 +712,7 @@ RESPUESTA (201):
     "dificultad_para_caminar": false,
     "probabilidad": 0.734521,
     "clasificacion": "alto",
-    "modelo_version": "1.0.0",
+    "modelo_version": "2.0.0",
     "created_at": "2025-01-15T10:30:00"
 }
 
@@ -1051,7 +1054,7 @@ ERRORES:
 **Notas:**
 - No hay DELETE duro en ninguna entidad (soft delete en usuarios/distritos/localidades, no existe en pacientes/evaluaciones)
 - No hay UPDATE de evaluaciones (son inmutables — cada una es una instantanea)
-- Los pacientes tienen permisos: solo el creador o un admin puede editarlos
+- Los pacientes tienen permisos: solo el personal de salud que los registró puede editarlos (el admin no realiza actos clínicos; ver docs/PERMISOS.md)
 - El admin puede crear usuarios con cualquier rol (admin o usuario)
 - **Catálogos (distritos/localidades): el admin los gestiona (CRUD), el doctor solo los LEE**
   para llenar sus formularios (dropdowns en /catalogos/*)

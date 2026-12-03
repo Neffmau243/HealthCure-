@@ -9,7 +9,7 @@ NUNCA se leen variables de entorno directamente con os.getenv() en otros
 archivos — siempre se pasa por este módulo para mantener un solo punto
 de verdad y validación de tipos.
 """
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from functools import lru_cache
 
 
@@ -53,6 +53,14 @@ class Settings(BaseSettings):
             f"@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
         )
 
+    # --- Acceso ---
+    # El personal de salud lo crea un administrador (Gestión de Usuarios). El registro
+    # público queda APAGADO: abrirlo daría acceso a historias clínicas a cualquiera.
+    REGISTRO_PUBLICO: bool = False
+    # Anti fuerza bruta: intentos fallidos de login permitidos por (IP + correo) en la ventana.
+    LOGIN_MAX_INTENTOS: int = 5
+    LOGIN_VENTANA_SEGUNDOS: int = 900
+
     # --- CORS (permisos de conexión desde el frontend) ---
     # Orígenes permitidos, separados por coma. Ejemplos:
     #   "*"                          → cualquier origen (SOLO desarrollo)
@@ -78,9 +86,11 @@ class Settings(BaseSettings):
     MODEL_PATH: str = "app/resources/modelo_cardiaco.joblib"
     # Ruta al archivo .joblib del modelo entrenado de Random Forest/XGBoost
 
-    class Config:
-        env_file = ".env"  # Lee de este archivo al iniciar
-        env_file_encoding = "utf-8"
+    # Pydantic v2: SettingsConfigDict reemplaza al `class Config` deprecado.
+    model_config = SettingsConfigDict(
+        env_file=".env",          # Lee de este archivo al iniciar
+        env_file_encoding="utf-8",
+    )
 
 
 @lru_cache()

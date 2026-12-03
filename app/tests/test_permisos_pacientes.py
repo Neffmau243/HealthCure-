@@ -42,14 +42,16 @@ def test_medico_no_puede_editar_paciente_de_otro(env, usuarios_base):
     assert "permiso" in r.json()["detail"].lower()
 
 
-def test_admin_puede_editar_cualquier_paciente(env, usuarios_base):
+def test_admin_no_puede_editar_pacientes(env, usuarios_base):
+    """Separación de funciones: editar pacientes es un acto clínico, no administrativo."""
     h = env.auth_header(usuarios_base["admin"].id, "admin")
     r = env.client.put(
         f"/api/v1/pacientes/{usuarios_base['paciente_doctor'].id}",
         json={"telefono": "999000333"},
         headers=h,
     )
-    assert r.status_code == 200
+    assert r.status_code == 403
+    assert "personal de salud" in r.json()["detail"]
 
 
 def test_paciente_legacy_sin_creador_es_editable_por_cualquiera(env, usuarios_base):
@@ -169,8 +171,18 @@ def test_admin_con_dos_admins_puede_desactivar_al_otro(env, usuarios_base):
 # Registro público
 # ============================================================
 
-def test_register_siempre_crea_rol_usuario(env):
-    """El registro público NO puede crear admins (rol fijo 'usuario')."""
+def test_registro_publico_esta_deshabilitado_por_defecto(env):
+    """Cualquiera podría crearse una cuenta con acceso a historias clínicas: debe estar apagado."""
+    r = env.client.post("/api/v1/auth/register", json={
+        "nombre": "Intruso", "email": "intruso@test.com", "password": "password123"})
+    assert r.status_code == 403
+    assert "deshabilitado" in r.json()["detail"]
+
+
+def test_register_siempre_crea_rol_usuario(env, monkeypatch):
+    """Si se habilita el registro público, NO puede crear admins (rol fijo 'usuario')."""
+    from app.api.v1 import auth
+    monkeypatch.setattr(auth._settings, "REGISTRO_PUBLICO", True)
     r = env.client.post(
         "/api/v1/auth/register",
         json={
@@ -182,3 +194,7 @@ def test_register_siempre_crea_rol_usuario(env):
     )
     assert r.status_code == 201
     assert r.json()["rol"] == "usuario"
+    # un campo "rol" enviado por el cliente se ignora
+    r2 = env.client.post("/api/v1/auth/register", json={
+        "nombre": "Listo", "email": "listo@test.com", "password": "password123", "rol": "admin"})
+    assert r2.status_code == 201 and r2.json()["rol"] == "usuario"

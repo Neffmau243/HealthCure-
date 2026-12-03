@@ -30,6 +30,8 @@ settings = get_settings()
 
 # Configuración de bcrypt: algoritmo con salt automático
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+# Hash de una contraseña inexistente, para igualar el tiempo de respuesta cuando el correo no existe.
+_HASH_FICTICIO = pwd_context.hash("contraseña-ficticia-no-usar")
 # bcrypt genera un hash con "salt" (ruido aleatorio) para que
 # dos contraseñas iguales tengan hashes diferentes
 
@@ -137,6 +139,9 @@ class AuthService:
         """
         usuario = self.repo.get_by_email(email)
         if not usuario or not usuario.activo:
+            # Verificación ficticia: tarda lo mismo que una real, así no se puede
+            # descubrir qué correos existen midiendo el tiempo de respuesta.
+            self.verify_password(password, _HASH_FICTICIO)
             raise ValueError("Credenciales inválidas")
         if not self.verify_password(password, usuario.password_hash):
             raise ValueError("Credenciales inválidas")
